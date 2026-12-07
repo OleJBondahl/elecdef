@@ -1,4 +1,4 @@
-"""The Breaker block: pole pins as a fuse holder has them, then auxiliaries numbered AUX."""
+"""The CircuitBreaker block: pole pins as a fuse holder has them, then auxiliaries numbered AUX."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -16,11 +16,11 @@ from elecdef.fuse import pole_pins
 from elecdef.pins import Link, Marking, Pin
 from elecdef.vocab import TripCurve
 
-__all__ = ["Breaker"]
+__all__ = ["CircuitBreaker"]
 
 
 @dataclass(frozen=True)
-class Breaker(Block):
+class CircuitBreaker(Block):
     """A circuit breaker: current, trip curve and breaking capacities, pole pins, auxiliaries.
 
     Pins and links are computed on every read, so `replace(breaker, poles=1)` leaves none stale.

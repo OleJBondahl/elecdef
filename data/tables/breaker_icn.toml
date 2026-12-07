@@ -1,5 +1,5 @@
 kind = "rows"
-doc = "Breaker rated breaking capacities in kiloamperes."
+doc = "Circuit-breaker rated breaking capacities in kiloamperes."
 const = "BREAKER_ICN"
 columns = ["unit:KA"]
 rows = [

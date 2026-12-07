@@ -36,7 +36,7 @@ PlcCard: a PLC card: supply, groups of channels, form, role, bus and safety leve
 Device: a thing with no block of its own yet: its pins and links are stored as given.
 Overload: a motor overload relay: main pins per pole, then auxiliaries numbered OVERLOAD.
 Fuse: a fuse: system, class, current, voltage, breaking capacity, i2t and its two pins.
-Breaker: a circuit breaker: current, trip curve and breaking capacities, pole pins, auxiliaries.
+CircuitBreaker: a circuit breaker: current, trip curve and breaking capacities, pole pins, auxiliaries.
 TerminalBlock: a terminal block: its levels, the connection on each side and its mounting.
 elecdef.vocab.Kind: the physical kind a unit belongs to; conversion and ordering stay inside one kind.
 elecdef.vocab.Current: the current kind a figure is stated for, AC or DC.
@@ -115,7 +115,7 @@ elecdef.pins.Pin: one pin: its marking, role, side and alternate markings.
 elecdef.pins.PinRole: what a pin does in its part.
 elecdef.pins.Pole: one pole: every pin its switched or protective links join, and the line pin when known.
 elecdef.pins.Side: which side of a part a pin is on.
-elecdef.pins.Throw: one throw: a common pin, the break or make pin it closes to, and whether it is closed at rest.
+elecdef.pins.ContactCircuit: one throw: a common pin, the break or make pin it closes to, and whether it is closed at rest.
 elecdef.pins.contact_pins: the pins and links of contact n in a form under a marking scheme.
 elecdef.pins.pair_poles: the poles of the pins no pole link joins: an odd number pairs with the next, a pin with no mate stands alone, PE pins are left out.
 elecdef.pins.pin_side: the side a marking states: an odd number and a coil A1 are side A, an even number and A2 are side B.
@@ -178,7 +178,7 @@ E8. The library answers which stated figure applies and never whether a figure i
 E9. Blocks compose by typed fields; an application never subclasses a block, and there is one base class, Block, for the kind check only.
 E10. A composite's pins and links are computed from its sub-blocks and stored nowhere else; a leaf's are stored once.
 E11. Pin markings, their alternates and marking schemes are data in elecdef.pins; a Coil or Contact stores only the pins its author gives (own_pins, may be empty) and computes pins on every read from its kind, form and position, and a composite numbers its unnumbered contacts on every read, so replace never leaves a stale marking; a marking is a non-empty string of letters, digits and / + - . '.
-E12. A Connection belongs to the pins a block owns itself: Coil, Contact, SupplyInput, ChannelGroup, Fuse, FuseHolder, Breaker, Overload, PowerSupply, Connector and Device have one connection field, TerminalBlock has sides, and every other block has neither.
+E12. A Connection belongs to the pins a block owns itself: Coil, Contact, SupplyInput, ChannelGroup, Fuse, FuseHolder, CircuitBreaker, Overload, PowerSupply, Connector and Device have one connection field, TerminalBlock has sides, and every other block has neither.
 E13. elecdef.connections ships technology-only leaves with every range unfilled; vendor figures (torque, strip length, conductor ranges) never ship.
 E14. Data tables are generated Python modules whose rows carry no origin, and a row ships only when the generator's input file, which records each row's origin (an open source, a maker's datasheet or a measurement) and its confirmation status, marks it confirmed.
 E15. Product(mpn, manufacturer, block, name) is the one identity envelope; the library holds no supplier, price, footprint, class letter or description field.

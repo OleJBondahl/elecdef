@@ -1,5 +1,5 @@
 kind = "rows"
-doc = "Breaker trip curves with the low and high bound as multiples of rated current."
+doc = "Circuit-breaker trip curves with the low and high bound as multiples of rated current."
 const = "BREAKER_CURVES"
 columns = ["enum:TripCurve", "int", "int"]
 rows = [

@@ -3,8 +3,9 @@
 This file holds one section per release of elecdef, newest first.
 Every change to the public surface gets a line under Unreleased until the release is cut.
 
-## 0.8.0 (unreleased)
+## Unreleased
 
+- `Breaker` is now `CircuitBreaker`, `pins.Throw` is now `ContactCircuit`: the IEC terms circuit-breaker and contact circuit.
 - `Signal.output` and `Signal.analogue` state what a channel kind is (DO, RELAY and the analogue outputs drive; the analogue, RTD and TC kinds carry a value).
 - `ConductorMark` (L1, L2, L3, N, L+, L-, M, PE): `ConductorMark.of(text)` maps a printed marking and the terminal letters (U and U1 name L1, V and V1 L2, W and W1 L3), + and - onto it, and `.marking` prints it.
 - `core_colour(text)` reads a core colour code (`BU`, `GNYE`, `BKWH`, `BK1`, the screen `SH`) into a `CoreColour`; each `Colour` now has its colour name as `gloss`. `GNYE1` reads as `GNYE` with core number 1, and `CoreColour.protective` is true for green-yellow alone; `CoreColour.name` leaves the number out (`number` is its own field), and a screen is not a core, so the caller handles it.

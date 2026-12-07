@@ -11,7 +11,7 @@ from dataclasses import dataclass, fields, replace
 import pytest
 
 import elecdef
-from elecdef import Breaker, Coil, Contact, Contactor, Overload, PowerSupply, Quantity, Relay
+from elecdef import CircuitBreaker, Coil, Contact, Contactor, Overload, PowerSupply, Quantity, Relay
 from elecdef._block import Block
 from elecdef.cable import core_colour
 from elecdef.fuse import FuseHolder
@@ -189,7 +189,7 @@ _COMPUTED = {
     "Contactor",
     "ContactBlock",
     "Overload",
-    "Breaker",
+    "CircuitBreaker",
     "Cable",
     "Connector",
     "Fuse",
@@ -344,9 +344,9 @@ def test_e10_overload_pins_are_main_pairs_then_numbered_aux() -> None:
 
 
 def test_e10_breaker_pins_are_pole_pairs_then_numbered_aux() -> None:
-    """Breaker pins are 2p-1 and 2p per pole, then each aux as AUX 1..n."""
+    """CircuitBreaker pins are 2p-1 and 2p per pole, then each aux as AUX 1..n."""
     aux = (_aux(), _aux())
-    got = Breaker(poles=2, aux=aux)
+    got = CircuitBreaker(poles=2, aux=aux)
     poles = tuple(Pin(str(n), PinRole.LINE if n % 2 else PinRole.LOAD) for n in (1, 2, 3, 4))
     expected = poles + sum((_numbered(c, i, Marking.AUX)[0] for i, c in enumerate(aux, 1)), ())
     assert got.pins == expected
@@ -453,7 +453,7 @@ def test_the_main_links_of_an_overload_are_its_poles() -> None:
 
 def test_the_poles_of_a_breaker_are_its_protective_links() -> None:
     """A breaker of two poles gives two poles, as its protective links did before."""
-    breaker = Breaker(poles=2)
+    breaker = CircuitBreaker(poles=2)
     assert _shape(poles(breaker.pins, breaker.links)) == [("1", ("1", "2")), ("3", ("3", "4"))]
 
 

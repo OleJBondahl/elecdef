@@ -2,7 +2,7 @@
 
 from elecdef._block import Block
 from elecdef._body import Body
-from elecdef._breaker import Breaker
+from elecdef._breaker import CircuitBreaker
 from elecdef._check import check
 from elecdef._coil import Coil
 from elecdef._connection import Connection
@@ -24,7 +24,7 @@ __all__ = [
     "At",
     "Block",
     "Body",
-    "Breaker",
+    "CircuitBreaker",
     "Coil",
     "Connection",
     "Contact",

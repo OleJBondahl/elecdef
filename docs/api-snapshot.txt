@@ -12,7 +12,7 @@ class Body(width: 'Quantity | None' = None, height: 'Quantity | None' = None, de
 
     Temperature rows tell operating (RATED) from storage (LIMITING) by their role.
 
-class Breaker(poles: 'int | None' = None, current: 'Range | None' = None, curve: 'TripCurve | None' = None, icn: 'Range | None' = None, icu: 'Range | None' = None, ics: 'Range | None' = None, rating: 'Rating | None' = None, aux: 'tuple[Contact, ...]' = (), connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class CircuitBreaker(poles: 'int | None' = None, current: 'Range | None' = None, curve: 'TripCurve | None' = None, icn: 'Range | None' = None, icu: 'Range | None' = None, ics: 'Range | None' = None, rating: 'Rating | None' = None, aux: 'tuple[Contact, ...]' = (), connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A circuit breaker: current, trip curve and breaking capacities, pole pins, auxiliaries.
 
     Pins and links are computed on every read, so `replace(breaker, poles=1)` leaves none stale.
@@ -368,6 +368,11 @@ WIRE_WRAP: Connection
     Every field is unfilled by default, so a leaf states only its technology.
 
 ## elecdef.pins
+class ContactCircuit(common: 'Pin', throw: 'Pin', closed_at_rest: 'bool') -> 'None'
+    One contact circuit: the `common` pin, the `throw` pin it closes to, and the state at rest.
+
+    `closed_at_rest` is True when the throw is a break pin and False when it is a make pin.
+
 class Link(markings: 'tuple[str, ...]', kind: 'LinkKind', closed_at_rest: 'bool | None' = None) -> 'None'
     A join between the two pins named by `markings`; `closed_at_rest` is for a switched link.
 
@@ -389,11 +394,6 @@ class Pole(line: 'Pin | None', pins: 'tuple[Pin, ...]') -> 'None'
 class Side
     Which side of a part a pin is on.
 
-class Throw(common: 'Pin', throw: 'Pin', closed_at_rest: 'bool') -> 'None'
-    One throw: the `common` pin, the `throw` pin it closes to, and the state at rest.
-
-    `closed_at_rest` is True when the throw is a break pin and False when it is a make pin.
-
 contact_pins(form: 'ContactForm', n: 'int', scheme: 'Marking') -> 'tuple[tuple[Pin, ...], tuple[Link, ...]]'
     Return the pins and links of contact `n` (1 to 9) in `form` under `scheme`.
 
@@ -414,7 +414,7 @@ poles(pins: 'tuple[Pin, ...]', links: 'tuple[Link, ...]') -> 'tuple[Pole, ...]'
 
     A pole link is switched, protective, or joins a LINE pin to a LOAD pin.
 
-throws(pins: 'tuple[Pin, ...]', links: 'tuple[Link, ...]') -> 'tuple[Throw, ...]'
+throws(pins: 'tuple[Pin, ...]', links: 'tuple[Link, ...]') -> 'tuple[ContactCircuit, ...]'
     The switched links that join a COMMON pin to a BREAK or MAKE pin, in marking order.
 
     A link that names an absent pin is skipped; `check` reports it.

@@ -92,7 +92,7 @@ that has it; equality is by value. `elecdef.connections` ships technology-only l
 `Connection` belongs to the pins a block owns itself: a block that owns pins directly has one
 `connection` field (a terminal block has one per side in `sides`), and a block whose pins all
 come from its sub-blocks has none. So `Coil`, `Contact`, `SupplyInput`, `ChannelGroup`, `Fuse`,
-`FuseHolder`, `Breaker`, `Overload`, `PowerSupply` (its output pins), `Connector` and `Device`
+`FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply` (its output pins), `Connector` and `Device`
 carry one; `Relay`, `Contactor`, `ContactBlock`, `PlcCard` and `Computer` carry none.
 
 There is one base class, `Block`, for mechanism only: it runs the kind check and normalises a
@@ -112,7 +112,7 @@ groups. A product may give pins outright; a coil or contact stores only those an
 sub-blocks and stored nowhere else. A marking is a non-empty string of letters, digits and
 `/ + - . '`, so every marking reads back unchanged in a designation string such as `-K1:13`.
 
-`throws(pins, links)` returns a `Throw(common, throw, closed_at_rest)` for each switched link that joins a `COMMON` pin to a `BREAK` or `MAKE` pin, in marking order; a break throw is closed at rest. `closed_at_rest` of a `Throw` comes from the pin role, never from the link. `poles(pins, links)` returns a `Pole(line, pins)` for each run of pole links that share a pin: a pole link is a `SWITCHED` or `PROTECTIVE` link, or a link of any kind that joins a `LINE` pin to a `LOAD` pin, so a fuse path and the main path of an overload relay are poles and a changeover is one pole with its common and both throws. A pin is keyed by `(marking, side)`, so a marking repeated on both sides (the N of a 3P+N breaker or a 4P RCD, line side and load side) is two pins; a link names every pin with its marking, so `Link(("N", "N"), ...)` joins both into one pole. `pins` holds every pin of the pole in marking order, a pin on no side first, then side A, then side B. `line` is the pin with the `LINE` role; without one, the marking numbering gives it (a main marking `1/L1` has the odd number on the line side; an auxiliary marking has the lower function digit, the last digit, on the line side); else it is None. A pin no pole link joins is in no pole, a coil pin is in none, and nothing pairs unlinked pins. `check` reports STRAY_REST_STATE for a link that is not `SWITCHED` yet states `closed_at_rest`, and CONFLICTING_REST_STATE for a `SWITCHED` link whose stated `closed_at_rest` contradicts its break or make pin.
+`throws(pins, links)` returns a `ContactCircuit(common, throw, closed_at_rest)` for each switched link that joins a `COMMON` pin to a `BREAK` or `MAKE` pin, in marking order; a break throw is closed at rest. `closed_at_rest` of a `ContactCircuit` comes from the pin role, never from the link. `poles(pins, links)` returns a `Pole(line, pins)` for each run of pole links that share a pin: a pole link is a `SWITCHED` or `PROTECTIVE` link, or a link of any kind that joins a `LINE` pin to a `LOAD` pin, so a fuse path and the main path of an overload relay are poles and a changeover is one pole with its common and both throws. A pin is keyed by `(marking, side)`, so a marking repeated on both sides (the N of a 3P+N breaker or a 4P RCD, line side and load side) is two pins; a link names every pin with its marking, so `Link(("N", "N"), ...)` joins both into one pole. `pins` holds every pin of the pole in marking order, a pin on no side first, then side A, then side B. `line` is the pin with the `LINE` role; without one, the marking numbering gives it (a main marking `1/L1` has the odd number on the line side; an auxiliary marking has the lower function digit, the last digit, on the line side); else it is None. A pin no pole link joins is in no pole, a coil pin is in none, and nothing pairs unlinked pins. `check` reports STRAY_REST_STATE for a link that is not `SWITCHED` yet states `closed_at_rest`, and CONFLICTING_REST_STATE for a `SWITCHED` link whose stated `closed_at_rest` contradicts its break or make pin.
 
 ### 3.5 Product
 
@@ -148,7 +148,7 @@ kind, two conditions of one kind in an `At`) raises `TypeError`; content never d
 | `ContactBlock` | Contact, Body | a coil-less carrier: snap-on auxiliary block, button block, limit switch; actuator; first number |
 | `Overload` | Contact, Connection, Body | poles; setting; trip class; reset; phase failure; auxiliaries |
 | `Fuse`, `FuseHolder` | Connection, Rating, Body | system; class; current; voltage and breaking capacity per current kind; speed; indicator; poles; disconnect |
-| `Breaker` | Connection, Rating, Contact, Body | poles; current; curve; breaking capacities; auxiliaries |
+| `CircuitBreaker` | Connection, Rating, Contact, Body | poles; current; curve; breaking capacities; auxiliaries |
 | `PowerSupply` | SupplyInput, Contact, Connection, Body | kind; input; output voltage and current; boost; hold-up; overload behaviour; circuit class; isolation; redundancy; efficiency; OK contact (`ok_contact`) |
 | `Channel`, `ChannelGroup` | Connection | signal and number; digital input, digital output, analog or relay data; a group's markings, commons, isolation and connection, written once for many channels |
 | `PlcCard` | SupplyInput, ChannelGroup, Body | form; role; bus; groups; safety levels |
@@ -168,9 +168,9 @@ value is confirmed; a contested row waits.
 Top level (`elecdef.__all__`): `Unit`, `Quantity`, `Range`, `Ranges`, `Role`, `At`, `pick`,
 `Pick`, `Issue`, `IssueCode`, `check`, `Symbol`, `Product`, `Body`, `Rating`, `Connection`,
 `Contact`, `Coil`, `Relay`, `Contactor`, `ContactBlock`, `Overload`, `TerminalBlock`, `Fuse`,
-`Breaker`, `PowerSupply`, `PlcCard`, `Device`. Twelve doors, each with its own `__all__` of the
+`CircuitBreaker`, `PowerSupply`, `PlcCard`, `Device`. Twelve doors, each with its own `__all__` of the
 names not exported at top level: `elecdef.vocab` (`Kind` and every vocabulary enum),
-`elecdef.pins` (`Pin`, `PinRole`, `Side`, `Link`, `LinkKind`, `Marking`, `Throw`, `Pole` and the marking
+`elecdef.pins` (`Pin`, `PinRole`, `Side`, `Link`, `LinkKind`, `Marking`, `ContactCircuit`, `Pole` and the marking
 functions, `throws` and `poles`), `elecdef.connections` (`SCREW`, `SPRING_CAGE`, `PUSH_IN`, `TENSION`, `IDC`, `CRIMP`,
 `SOLDER`, `PRESS_IN`, `PLUG_IN`, `BOLT`, `WIRE_WRAP`, `THT`, `SMD`), `elecdef.tables`,
 `elecdef.supply` (`SupplyInput`), `elecdef.fuse` (`FuseHolder`), `elecdef.plc` (`Channel`,

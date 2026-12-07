@@ -1,5 +1,5 @@
 kind = "rows"
-doc = "Breaker rated currents in amperes."
+doc = "Circuit-breaker rated currents in amperes."
 const = "BREAKER_CURRENTS"
 columns = ["unit:A"]
 rows = [

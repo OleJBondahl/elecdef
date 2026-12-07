@@ -192,12 +192,12 @@ psu = PowerSupply(input=mains, ok_contact=Contact(ContactForm.MAKE))
 assert [pin.marking for pin in psu.pins] == ["L", "N", "PE", "+", "-", "13", "14"]
 ```
 
-## Overload, Fuse and Breaker
+## Overload, Fuse and CircuitBreaker
 
-`Overload` gives a main pin pair per pole, then its auxiliaries numbered 95 to 98; `Fuse`, `FuseHolder` and `Breaker` give a line pin and a load pin per pole.
+`Overload` gives a main pin pair per pole, then its auxiliaries numbered 95 to 98; `Fuse`, `FuseHolder` and `CircuitBreaker` give a line pin and a load pin per pole.
 
 ```python
-from elecdef import Breaker, Contact, Fuse, Overload, Range, Role, Unit
+from elecdef import CircuitBreaker, Contact, Fuse, Overload, Range, Role, Unit
 from elecdef.fuse import FuseHolder
 from elecdef.pins import LinkKind
 from elecdef.vocab import ContactForm, Reset, TripClass, TripCurve
@@ -214,7 +214,7 @@ assert [pin.marking for pin in overload.pins][-4:] == ["95", "96", "97", "98"]
 fuse = Fuse(current=Range(Role.RATED, nom=Unit.A(16)))
 assert fuse.links[0].kind is LinkKind.PROTECTIVE
 assert [pin.marking for pin in FuseHolder(poles=2).pins] == ["1", "2", "3", "4"]
-assert len(Breaker(poles=2, curve=TripCurve.C).pins) == 4
+assert len(CircuitBreaker(poles=2, curve=TripCurve.C).pins) == 4
 ```
 
 ## Product and check

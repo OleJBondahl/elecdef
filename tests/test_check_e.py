@@ -7,7 +7,7 @@ import family
 import pytest
 
 from elecdef import (
-    Breaker,
+    CircuitBreaker,
     Coil,
     Contact,
     Contactor,
@@ -95,7 +95,7 @@ def _example_blocks() -> list:
         Contactor(coil=COIL, main=(CONTACT,), aux=(Contact(ContactForm.BREAK),)),
         Fuse(),
         FuseHolder(poles=2),
-        Breaker(),
+        CircuitBreaker(),
         TerminalBlock(levels=(level,)),
         Cable(cores=(Core(number=1), Core(number=2))),
         PowerSupply(input=_supply_ac()),
@@ -143,7 +143,7 @@ NEEDY = [
     (Coil(), "voltage"),
     (Contact(), "switching"),
     (Fuse(), "current"),
-    (Breaker(), "current"),
+    (CircuitBreaker(), "current"),
     (Relay(), "contacts"),
     (Overload(), "setting"),
     (PowerSupply(), "output_voltage"),

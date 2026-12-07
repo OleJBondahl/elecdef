@@ -9,8 +9,8 @@ _THROWS = frozenset({PinRole.BREAK, PinRole.MAKE})
 
 
 @dataclass(frozen=True)
-class Throw:
-    """One throw: the `common` pin, the `throw` pin it closes to, and the state at rest.
+class ContactCircuit:
+    """One contact circuit: the `common` pin, the `throw` pin it closes to, and the state at rest.
 
     `closed_at_rest` is True when the throw is a break pin and False when it is a make pin.
     """
@@ -20,18 +20,18 @@ class Throw:
     closed_at_rest: bool
 
 
-def _throw(link: Link, by_marking: dict[str, Pin]) -> Throw | None:
+def _throw(link: Link, by_marking: dict[str, Pin]) -> ContactCircuit | None:
     """The throw `link` makes, or None when it is not switched or joins no common to a throw."""
     first, second = (by_marking.get(marking) for marking in link.markings)
     if link.kind is not LinkKind.SWITCHED or first is None or second is None:
         return None
     for common, throw in ((first, second), (second, first)):
         if common.role is PinRole.COMMON and throw.role in _THROWS:
-            return Throw(common, throw, throw.role is PinRole.BREAK)
+            return ContactCircuit(common, throw, throw.role is PinRole.BREAK)
     return None
 
 
-def throws(pins: tuple[Pin, ...], links: tuple[Link, ...]) -> tuple[Throw, ...]:
+def throws(pins: tuple[Pin, ...], links: tuple[Link, ...]) -> tuple[ContactCircuit, ...]:
     """The switched links that join a COMMON pin to a BREAK or MAKE pin, in marking order.
 
     A link that names an absent pin is skipped; `check` reports it.

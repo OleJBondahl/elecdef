@@ -160,7 +160,7 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
   each form and index 1-9 and the relay, contactor, contact block, overload and card numbering,
   and asserts `check` reports `BAD_MARKING` for every generated string outside the set.
 - **E12.** A `Connection` belongs to the pins a block owns itself: `Coil`, `Contact`,
-  `SupplyInput`, `ChannelGroup`, `Fuse`, `FuseHolder`, `Breaker`, `Overload`, `PowerSupply`,
+  `SupplyInput`, `ChannelGroup`, `Fuse`, `FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply`,
   `Connector` and `Device` have one `connection` field, `TerminalBlock` has `sides`, and every
   other block has neither.
   GATE: `tests/test_blocks.py` asserts that exact partition over every class under `src/`.

@@ -1,10 +1,10 @@
-"""Overload, Fuse, FuseHolder and Breaker: golden pins and links, kind checks, no stored pins."""
+"""Overload, Fuse, FuseHolder, CircuitBreaker: golden pins and links, kind checks, none stored."""
 
 from dataclasses import fields, replace
 
 import pytest
 
-from elecdef import Breaker, Contact, Fuse, Range, Role
+from elecdef import CircuitBreaker, Contact, Fuse, Range, Role
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
 from elecdef._overload import Overload
 from elecdef.fuse import FuseHolder
@@ -75,7 +75,7 @@ def test_overload_poles_out_of_range_raises(poles):
         Overload(poles=poles, setting=SETTING)
 
 
-# Proposed rows (no source): Fuse, FuseHolder and Breaker.
+# Proposed rows (no source): Fuse, FuseHolder and CircuitBreaker.
 def test_fuse_pins_and_link_are_proposed_golden():
     fuse = Fuse(current=Range(Role.RATED, nom=U.A(16)), fuse_class=FuseClass.gG)
     assert _markings(fuse) == ["1", "2"]
@@ -113,15 +113,15 @@ def test_fuse_holder_poles_zero_raises():
 
 
 def test_breaker_pole_pins_are_proposed_golden():
-    breaker = Breaker(poles=2, curve=TripCurve.C)
+    breaker = CircuitBreaker(poles=2, curve=TripCurve.C)
     assert _markings(breaker) == list("1234")
     assert {link.kind for link in breaker.links} == {LinkKind.PROTECTIVE}
     assert _markings(replace(breaker, poles=1)) == ["1", "2"]
-    assert Breaker.needs == ("current", "curve")
+    assert CircuitBreaker.needs == ("current", "curve")
 
 
 def test_breaker_aux_follow_the_poles_numbered_aux():
-    breaker = Breaker(poles=2, aux=(BREAK, MAKE))
+    breaker = CircuitBreaker(poles=2, aux=(BREAK, MAKE))
     first = contact_pins(ContactForm.BREAK, 1, M.AUX)
     second = contact_pins(ContactForm.MAKE, 2, M.AUX)
     assert _markings(breaker) == ["1", "2", "3", "4", *(p.marking for p in first[0] + second[0])]
@@ -131,8 +131,8 @@ def test_breaker_aux_follow_the_poles_numbered_aux():
 
 def test_breaker_kind_check_and_no_stored_pins():
     with pytest.raises(TypeError):
-        Breaker(icn=U.V(6))  # ty: ignore[invalid-argument-type] - the refusal under test
-    assert not {item.name for item in fields(Breaker)} & {"pins", "links"}
+        CircuitBreaker(icn=U.V(6))  # ty: ignore[invalid-argument-type] - the refusal under test
+    assert not {item.name for item in fields(CircuitBreaker)} & {"pins", "links"}
 
 
 @pytest.mark.parametrize("poles", [True, "2", 1.5])

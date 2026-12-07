@@ -138,7 +138,7 @@ assert pick(card.supply.current, U.V(24)).found.nom == U.A("0.07")
 
 ## Proposed rows
 
-The pins of a fuse, a breaker, a power supply, a terminal block and a cable are proposed. They are not proven against a source, and the review page lists them. The pages for [blocks](blocks.md) and [cables](cables.md) run them: `Fuse` gives `1 2` with a protective link, `Breaker(poles=2)` gives four pins, `PowerSupply` with an OK contact gives `L N PE + - 13 14`, and `Cable` with a screen ends in `SH`.
+The pins of a fuse, a breaker, a power supply, a terminal block and a cable are proposed. They are not proven against a source, and the review page lists them. The pages for [blocks](blocks.md) and [cables](cables.md) run them: `Fuse` gives `1 2` with a protective link, `CircuitBreaker(poles=2)` gives four pins, `PowerSupply` with an OK contact gives `L N PE + - 13 14`, and `Cable` with a screen ends in `SH`.
 
 ```python
 from elecdef import Range, Role, TerminalBlock, Unit as U
