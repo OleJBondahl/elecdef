@@ -179,4 +179,5 @@ numeric_classes = ["Quantity"]
 review_paths = ["DESIGN.md", "RULES.md", "docs/api-snapshot.txt", "src/elecdef/tables/"]
 # ED-4 trailer slip 2026-10-22: these two pushed commits carry the Design-review line behind a blank
 # line, so git parses no trailer. History is never rewritten; the full shas are exempt, never a pattern.
-design_review_exempt = ["4eea0fda95b85b12fc30e69aa56fb440172df11b", "54639f10ed62916d1750ad8d042456d7cf393e39"]
+# 0.8.0 fix round 1 (f743a56): Design-review line in the first paragraph, so not parsed as a trailer; the review is cited there.
+design_review_exempt = ["4eea0fda95b85b12fc30e69aa56fb440172df11b", "54639f10ed62916d1750ad8d042456d7cf393e39", "f743a56e27872c828e319afb62c585f549b378e2"]
