@@ -14,6 +14,15 @@ application, a script or a notebook reads the values through one small typed sur
 library judges nothing: it holds facts and looks them up. It has no runtime dependency and
 runs with or without the rest of the family.
 
+## 1a. Direction
+
+elecdef grows into the formal definition of an electrical system: from the whole system through its units and groups down to devices, pins, conductors, cables, terminals and PCB nets. Any Python library can build on it: one that builds and documents systems, one that calculates or simulates, one that converts to other tools, and one for an engineering speciality.
+
+- **One definition.** What exists and how it connects is defined here once. An application reads it and keeps no copy.
+- **A universal shape, built on demand.** The shape covers cabinets, PCBs, harnesses, buildings and grids. A part not yet built raises a clear "not yet supported" error, never a silent gap. A new domain extends the shape without changing what exists.
+- **The standards' words.** Terms follow IEC 60050, IEC 81346, IEC 61360 and the IEC CDD, and AutomationML where it applies. Definitions are not copied. Every implemented concept maps to the standard's form and back without loss, and a round-trip test proves it.
+- **Facts, not judgements.** Checks, calculations and simulation are their own libraries, built on these definitions.
+
 ## 2. The family
 
 | Library | Owns | Never holds |
@@ -21,7 +30,7 @@ runs with or without the rest of the family.
 | `symdef` | how a thing is drawn: symbols, frames, ports, geometry | a rating, a unit, a marking's meaning |
 | `elecdef` | what a thing is: blocks, values, markings, internal links | a coordinate, a page, a designation string, a drawing key's meaning |
 | `refdef` | what a thing is called: designations, levels, letter codes, numbering, sort | a device fact, a marking's meaning |
-| an application | how a project connects, lays out, checks and prints | a copy of any fact above |
+| an application | how a project is laid out, checked and printed | a copy of any fact above |
 
 A fact lives in exactly one library. A block names its symbol by a `Symbol(key, version)` and
 reads nothing from `symdef`. A pin marking (`13`, `A1`, `95`) is an elecdef fact; the string
@@ -183,10 +192,10 @@ The three needs behind this section are N11 (current as `Ranges`), N12 (power lo
 
 Checks and judgements (is this load acceptable, is this wire big enough), derating and
 temperature factors, conductor resistance, cable type-code decoding (the `Scheme` enum and the
-opaque `TypeCode` leave the slot), calculations across blocks, instances and topology, where a
-pin is wired, drawing, designations and PLC tags, file reading or writing, multilingual names,
+opaque `TypeCode` leave the slot), calculations across blocks, drawing, designations and PLC tags, file reading or writing, multilingual names,
 assemblies of several products. Pilot devices, sensors, motors, passives and semiconductors
 arrive as blocks after v1; until then they are a `Device`.
+Instances and topology arrive by the direction in section 1a, as the shape spec defines them.
 
 ## 7. Docs and agents
 
