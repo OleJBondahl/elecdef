@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+## 0.9.0 (2026-12-07)
+
 - `Breaker` is now `CircuitBreaker`, `pins.Throw` is now `ContactCircuit`: the IEC terms circuit-breaker and contact circuit.
 - `Signal.output` and `Signal.analogue` state what a channel kind is (DO, RELAY and the analogue outputs drive; the analogue, RTD and TC kinds carry a value).
 - `ConductorMark` (L1, L2, L3, N, L+, L-, M, PE): `ConductorMark.of(text)` maps a printed marking and the terminal letters (U and U1 name L1, V and V1 L2, W and W1 L3), + and - onto it, and `.marking` prints it.
