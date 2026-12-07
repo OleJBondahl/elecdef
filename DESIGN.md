@@ -221,6 +221,8 @@ application or a private path into the library: it is a reviewed design change t
 surface. An application that adopts elecdef shrinks: it deletes its copy of the fact and reads
 the surface.
 
+The rules for values, keys, text form and tests are in [docs/DATA-STANDARD.md](docs/DATA-STANDARD.md).
+
 Who approves is family rule F12: the maintainer approves the contract, and the design reviewer approves surface and table changes.
 
 ## 9. Licence
