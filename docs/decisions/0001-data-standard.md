@@ -14,7 +14,7 @@ The model is meant to grow for decades. A reader of an old document must still r
 
 - F7 allows a compatibility claim that names a standard and its number; no clause, edition or content is cited. The text is the same in both family libraries, its hash in `tests/test_family_rules.py` moves with it, and `tests/test_wording.py` exempts only the sentence that says "compatible with".
 - E16: `IssueCode` grows by addition only.
-- `ty` is the one type checker; every consumer runs `ty`.
+- `ty` is the one type checker; every user of the library runs `ty`.
 
 ## Not applied here
 
