@@ -34,10 +34,18 @@ packages = ["src/elecdef"]
 python-version = "3.15"
 extra-paths = ["tests"]
 
+[tool.ty.rules]
+# D33: an ignore in tests/typing/refuse.py that refuses nothing is an error.
+unused-ignore-comment = "error"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "--cov=elecdef --cov-report=term-missing --cov-fail-under=95"
+addopts = "--cov=elecdef --cov-branch --cov-report=term-missing --cov-fail-under=95"
+
+[tool.elecdef.coverage]
+# E19, D36: each module under src holds this percent, statements and branches (scripts/cov_floor.py).
+module_floor = 95
 
 [tool.ruff]
 line-length = 100

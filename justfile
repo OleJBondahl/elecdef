@@ -17,6 +17,13 @@ dead-code:
 # pytest with coverage; the 95 percent floor is baked into [tool.pytest.ini_options] addopts
 cov:
     uv run pytest --cov-report=term-missing
+    uv run python scripts/cov_floor.py
+
+# the surface printer and the surface and table tests give the same bytes under two PYTHONHASHSEED values
+seeds:
+    uv run python scripts/seed_check.py
+    PYTHONHASHSEED=0 uv run pytest --no-cov -q -p no:cacheprovider tests/test_api.py tests/test_surface.py tests/test_tables.py
+    PYTHONHASHSEED=1 uv run pytest --no-cov -q -p no:cacheprovider tests/test_api.py tests/test_surface.py tests/test_tables.py
 
 # the tests on Python 3.14, the oldest supported version (requires-python), in a throwaway env
 test314:
@@ -28,7 +35,7 @@ guards:
     uv run python scripts/design_guard.py
     uv run python scripts/shape_guard.py
 
-ci: check dead-code cov test314 guards site
+ci: check dead-code cov seeds test314 guards site
 
 # build the docs site into .site/ (Zensical, strict: a broken link fails)
 site:
