@@ -3,7 +3,7 @@
 elecdef is a data structure before it is a library. These rules govern its values, keys, text form and tests, so the model can grow for decades without breaking a reader.
 Each rule is a statement, its binding point and its GATE. `RULES.md` F1-F17 and E1-E21 stay in force. Where this standard and `RULES.md` differ, `RULES.md` binds until the amendment lands in it; the shape and enum changes the rules here name land with the code that meets them.
 
-Status: accepted 2026-12-07 (decision 0001). Runtime needs only the standard library. The `refdef` runtime dependency binds once the F1 amendment lands verbatim in both family libraries. Hypothesis and a second type checker, both exact-pinned, are development dependencies.
+Status: accepted 2026-12-07 (decision 0001). Runtime needs only the standard library. The `refdef` runtime dependency binds once the F1 amendment lands verbatim in both family libraries. Hypothesis, exact-pinned, is a development dependency; `ty` is the one type checker.
 
 **Binding.** NOW: today's code meets the rule and its gate runs. AT <shape>: the rule, its gate and a planted-failure probe land with the shape. The shapes are SYSTEM (keys, elements, references, the system and its index) and TEXT (the text form). A NOW rule with a migration size is a ratchet: its breach count only falls, and the gate is strict at zero.
 
@@ -87,8 +87,8 @@ Status: accepted 2026-12-07 (decision 0001). Runtime needs only the standard lib
   GATE: `tests/test_concepts.py` asserts every class and member of the system door is a row, each RESERVED row raises, each BUILT row round-trips (D28).
 - **D26.** The shape is closed: no open field (`dict`, `Any`, free attributes). Inside the library the only bases are `Block`, `Vocab` and `Enum`, and `TypeError` for exceptions; nothing outside subclasses a surface class (E9). A field or condition taking an enum takes the library's own enums only. An application keeps its own facts in its own tables, keyed by `Key`. NOW.
   GATE: D10's type list; a test of every surface class's bases; E9's subclass report; a malformed fixture of a foreign enum in `At`.
-- **D27.** Inside a major version (a minor before 1.0) the shape only grows: a new class, a new enum member, or a new field whose default means "not stated" (D40). Every field after the identifying ones is keyword-only. NOW. Migration: 29 of 43 surface dataclasses, in one breaking release.
-  GATE: `test_data_shape.py` fails more than three positional fields; `scripts/release_guard.py` fails a persisted name that disappears without a major bump and a `RETIRED` row.
+- **D27.** Inside a major version (a minor before 1.0) the shape only grows: a new class, a new enum member, or a new field whose default means "not stated" (D40). The identifying fields of a class are the fields of its key under the key rule (D4); every other field is keyword-only, and a class with no key has no positional field. NOW. Migration: 42 of 43 surface dataclasses, in one breaking release; no class has a key before SYSTEM.
+  GATE: `test_data_shape.py` fails a class with a positional field that is not in its ratchet table; `scripts/shape_guard.py` fails a persisted name that disappears without a `RETIRED` row (`docs/retired.toml`), and `scripts/release_guard.py` holds the bump.
 
 ## 8. Text form and versions
 
@@ -103,8 +103,8 @@ Status: accepted 2026-12-07 (decision 0001). Runtime needs only the standard lib
 
 ## 9. Typing
 
-- **D32.** The surface is fully typed: no `Any`, no bare `object` return, no unparametrised generic. `ty check` passes, and the guide examples pass a second named strict checker. NOW.
-  GATE: `tests/test_surface.py` resolves every surface annotation; ruff `ANN401` has no `noqa` under `src/`; CI runs both checkers.
+- **D32.** The surface is fully typed: no `Any`, no bare `object` return, no unparametrised generic. `ty check` passes, the guide examples included. NOW.
+  GATE: `tests/test_surface.py` resolves every surface annotation; ruff `ANN401` has no `noqa` under `src/`; CI runs `ty`.
 - **D33.** `tests/typing/refuse.py` holds one line per refusal the types must make, each with a named ignore; `tests/typing/accept.py` holds `assert_type` lines. NOW.
   GATE: the checker treats an unused ignore as an error.
 
@@ -145,3 +145,44 @@ The property rule (D24) is compatible with IEC 61360. The text form is compatibl
 - Canonical bytes, strict readers: https://www.rfc-editor.org/rfc/rfc8785, https://www.rfc-editor.org/rfc/rfc9413.html
 - Properties: https://eclass.eu/support/technical-specification/structure-and-elements/property
 - Tests: https://hypothesis.works/articles/encode-decode-invariant/
+
+## Appendix A. Amendments to RULES.md and DESIGN.md
+
+Applied: E16 and F7, with decision 0001 (`RULES.md`). The rest wait for the code that meets them (decision 0001, "Not applied here"): rule text never leads code.
+
+**E3** (replaces; lands with G3). A `Unit` is an enum member with one `Kind` and an exact factor; `to` and `same` refuse a second kind.
+GATE: `tests/test_quantity.py`, over every unit pair of different kinds, asserts `TypeError` from `to` and `same`; every factor is a finite `Decimal`.
+
+**E8** (edit; lands with G3). Drop "`Quantity` ordering" from the truth-valued callables.
+
+**E16** (replaces; applied). `check` reports the content issues the design names; `pick` returns `NO_RATING` and `AMBIGUOUS_RATING`. `IssueCode` grows by addition only: a new code arrives with the data-standard rule naming it (D3, D8, D25), and no code is renamed, reused or removed (D17).
+GATE: `tests/test_check.py` asserts the members equal the list this rule and the data standard carry, one producing fixture per member, and that `check` emits only its codes.
+
+**E18** (replaces; lands with G3). For F15, `Quantity` is the only numeric value type and defines no comparison, arithmetic or bitwise dunder. `==` compares number and unit as given (`U.V(24) == U.V("24.0")`, `U.V(1000) != U.KV(1)`). Magnitude order is the named key `Quantity.base`, applied within one kind.
+GATE: `tests/test_surface.py` asserts no ordering, arithmetic or bitwise dunder on any surface class.
+
+**F7** (replaces, verbatim in both family libraries; applied). No standard's wording, table or figure is used; open sources are used only with the credit block in `README.md`. A compatibility claim may name a standard and its number ("compatible with IEC 60617"); no clause, edition or content is cited.
+GATE: `tests/test_wording.py` fails a standards-body abbreviation followed by digits unless its sentence says "compatible with", and a clause reference or edition year, under `src/`, `docs/`, `README.md` or `CHANGELOG.md` outside the credit block; the credit block names every open source a `tables/` header declares.
+
+**F1** (lands at S3). The designer's text, through the family-rule process, landing in both libraries together.
+
+**DESIGN 3.1** (edit; lands with G3). "`==` compares number and unit as given, `same()` in base units; `Quantity.base` is the key for magnitude order within one kind."
+
+**DESIGN 6** (edit; lands at S3). Drop "file reading or writing" for the text form: `read` and `write` work on `str` (D28); the library still touches no file (F2).
+
+## Appendix B. Code gaps beyond G1-G17
+
+Each NOW gate with a breach in today's code holds a strict table in its test: a new breach fails, and so does an entry the code no longer breaches. A table only falls.
+
+- G18 D17: `At` orders by `Kind.value` (`_range.py`); poles by `side.value` (`_poles.py`). Table: `D17_VALUE_READS`.
+- G19 D18: `core_colour` (`_corecolour.py`) and `ConductorMark.of` (`vocab/_conductor.py`) return `None` for unknown text; they must raise `ValueError`. `Quantity.parse` conforms (G5 closes).
+- G20 D1: `CoreColour.protective` (`_corecolour.py`) is in equality and hash; add `compare=False, hash=False, repr=False` or make it a property. Table: `D1_BREACHES`.
+- G21 D13: remove `Quantity`'s four ordering dunders (`_quantity.py`); fix callers and the E3 test (G3 ruled).
+- G22 D34: `Block` (`_block.py`) has no `__slots__`; `hasattr(Contact(), '__dict__')` is True.
+- G23 D26: `At` accepts any `Enum` (`_range.py`). Gate: `D26_FOREIGN_ENUM_ACCEPTED`.
+- G24 D4: `Symbol.key: str` (`_product.py`) shares the element key's name; rename or exempt before SYSTEM.
+- G25 D36, E19: closed by the per-module floor (`scripts/cov_floor.py`) and `--cov-branch`.
+- G26 D32, D35: closed: Hypothesis is a pinned dev dependency; `ty` is the one checker.
+- G27 F7: closed by decision 0001.
+- G28 D10: `Contact.features` is a `frozenset`; it becomes a SET tuple. Table: `D10_BREACHES`.
+- G29 D40: defaults other than `None` or `()` are listed with their reason in `D40_REASONS`; each becomes `None` or `()`.
