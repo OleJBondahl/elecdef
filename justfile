@@ -26,6 +26,7 @@ test314:
 guards:
     uv run python scripts/release_guard.py
     uv run python scripts/design_guard.py
+    uv run python scripts/shape_guard.py
 
 ci: check dead-code cov test314 guards site
 

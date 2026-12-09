@@ -1,0 +1,3 @@
+# Persisted names removed from the shape, as `Class`, `Class.field` or `Enum.MEMBER`.
+# A name listed here is never reused; the guard `scripts/shape_guard.py` reads this file.
+retired = []
