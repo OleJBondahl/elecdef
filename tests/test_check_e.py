@@ -319,3 +319,22 @@ def test_a_stated_rest_state_is_checked_against_the_pin_role(role, stated, repor
     link = Link(("1", "2"), LinkKind.SWITCHED, closed_at_rest=stated)
     got = _codes(check(Device(pins=pins, links=(link,))))
     assert (IssueCode.CONFLICTING_REST_STATE in got) is reported
+
+
+def _rest_state_pair() -> Device:
+    """A link stated closed at rest whose pin role is make: the two facts disagree."""
+    pins = (Pin("1", PinRole.COMMON), Pin("2", PinRole.MAKE))
+    return Device(pins=pins, links=(Link(("1", "2"), LinkKind.SWITCHED, closed_at_rest=True),))
+
+
+# D3: the pairs of authored facts that must agree, each with its one issue code and a fixture.
+D3_PAIRS = {
+    "a link's rest state and its pin roles": (IssueCode.CONFLICTING_REST_STATE, _rest_state_pair)
+}
+
+
+def test_d3_each_authored_pair_has_one_issue_code():
+    codes = {code for code, _ in D3_PAIRS.values()}
+    assert codes == {IssueCode.CONFLICTING_REST_STATE}, "D3: the pair list and its codes differ"
+    for code, fixture in D3_PAIRS.values():
+        assert code in _codes(check(fixture())), "D3: the disagreeing fixture gives its code"

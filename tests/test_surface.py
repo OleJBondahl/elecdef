@@ -2,10 +2,12 @@
 
 import importlib
 import shutil
+import typing
 from pathlib import Path
 
 import family
 import pytest
+import shape
 
 from elecdef import Coil
 from elecdef._block import Block
@@ -168,3 +170,21 @@ def test_e18_checker_can_fail():
 
     assert arithmetic_sites([("FakeAdd", FakeAdd)]) == ["FakeAdd.__add__"]
     assert order_sites([("FakeLess", FakeLess)]) == ["FakeLess.__lt__"]
+
+
+def test_d32_surface_annotations_hold_no_any_bare_object_or_bare_generic():
+    assert shape.annotation_breaches() == set()
+
+
+@pytest.mark.parametrize(
+    ("annotation", "is_return", "why"),
+    [
+        (typing.Any, False, "Any"),
+        (object, True, "bare object return"),
+        (tuple, False, "unparametrised generic"),
+        (tuple[typing.Any, ...], False, "Any"),
+        (int | list, False, "unparametrised generic"),
+    ],
+)
+def test_d32_can_fail(annotation, is_return, why):
+    assert shape._bad_annotation(annotation, is_return=is_return) == why
