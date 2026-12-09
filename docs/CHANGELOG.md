@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+## 0.9.1 (2026-12-09)
+
 - Data-standard gates: a shape gate, law tests, a shape version and a typing gate (`tests/typing/accept.py`, `tests/typing/refuse.py`), each with a can-fail test.
 - `hypothesis` is a dev dependency, for the law tests.
 - Branch coverage is measured, with a per-module floor.
