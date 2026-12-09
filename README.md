@@ -18,6 +18,8 @@ Documentation: <https://olejbondahl.github.io/elecdef/>
 
 Licence: MIT.
 
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 <!-- credit:start -->
 Credits: none yet.
 <!-- credit:end -->
