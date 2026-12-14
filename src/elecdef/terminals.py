@@ -1,9 +1,10 @@
 """The terminal door: marking schemes and the terminals and links of a contact."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 
 from elecdef._fields import check_fields
+from elecdef._sysbase import meta
 from elecdef.vocab import ContactForm
 
 __all__ = [
@@ -76,10 +77,30 @@ class Terminal:
     The alternates are a set: stored in sorted order, so two orders are one terminal.
     """
 
-    marking: str
-    role: TerminalRole
-    side: Side | None = None
-    alternates: tuple[str, ...] = ()
+    marking: str = field(
+        metadata=meta(
+            "The printed marking that names this connection point on its block.",
+            "str, non-empty",
+            "UNVERIFIED [terminal]",
+        )
+    )
+    role: TerminalRole = field(
+        metadata=meta("What the connection point does in its block.", "TerminalRole, by name")
+    )
+    side: Side | None = field(
+        default=None,
+        metadata=meta(
+            "Which of the block's two sides the point is on; None means the block has one side.",
+            "Side (A, B) or None",
+        ),
+    )
+    alternates: tuple[str, ...] = field(
+        default=(),
+        metadata=meta(
+            "The other markings that name the same point.",
+            "set of str, canonical order, no duplicate",
+        ),
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type or a repeated alternate; sort the alternates."""

@@ -1,8 +1,9 @@
-"""Helpers the system layer shares: field metadata and NFC text."""
+"""Helpers the system layer shares: field metadata, NFC text and sets in canonical order."""
 
 import unicodedata
+from collections.abc import Callable
 
-__all__ = ["meta", "text"]
+__all__ = ["canonical", "meta", "text"]
 
 
 def meta(definition: str, domain: str, iev: str = "UNVERIFIED") -> dict[str, str]:
@@ -17,3 +18,13 @@ def text(value: str) -> str:
         message = f"a text is non-empty and holds no control character, not {value!r}"
         raise TypeError(message)
     return normal
+
+
+def canonical[T](items: tuple[T, ...], order: Callable[[T], str]) -> tuple[T, ...]:
+    """The items sorted by the text `order` gives; two items with one text are a TypeError."""
+    ordered = sorted(items, key=order)
+    keys = [order(item) for item in ordered]
+    if len(set(keys)) != len(keys):
+        message = "a set holds one member twice"
+        raise TypeError(message)
+    return tuple(ordered)

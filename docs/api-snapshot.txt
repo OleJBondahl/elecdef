@@ -597,8 +597,14 @@ class Port(kind: 'PortKind', count: 'int' = 1, connector: 'Connector | None' = N
 class AspectRef(key: 'Key') -> 'None'
     A reference to an aspect node.
 
+class Conductor(key: 'Key', *, a: 'TerminalRef', b: 'TerminalRef', kind: 'ConductorType', carrier: 'Key | None' = None) -> 'None'
+    A conductor between two terminals; it has no direction.
+
 class ConductorType
     What construction of conductor a conductor is.
+
+class Container(*, role: 'ContainerRole', interface: 'tuple[Terminal, ...]' = ()) -> 'None'
+    A structural level of the system and its boundary terminals.
 
 class ContainerRole
     The structural level a container stands for.
@@ -606,14 +612,23 @@ class ContainerRole
 class Key(segments: 'tuple[str, ...]') -> 'None'
     An element's place in the structure: one or more text segments, outermost first.
 
+class Node(key: 'Key', *, terminals: 'tuple[TerminalRef, ...]' = (), rail: 'RailRef | None' = None) -> 'None'
+    The terminals the engineer declares to be one electrical node.
+
 class NodeRef(key: 'Key') -> 'None'
     A reference to a node.
 
 class NotSupported
     A concept the library reserves but does not build; its message is the concept's name.
 
+class Occurrence(key: 'Key', *, of: 'Product | Block | Container', designation: 'Designation | None' = None, installed: 'bool' = True) -> 'None'
+    One use of a product, a block or a container at a place in the system.
+
 class OccurrenceRef(key: 'Key') -> 'None'
     A reference to an occurrence.
 
 class RailRef(key: 'Key') -> 'None'
     A reference to a supply rail.
+
+class TerminalRef(*, at: 'OccurrenceRef', marking: 'str', side: 'Side | None' = None) -> 'None'
+    A reference to one terminal of an occurrence, by its marking and side.

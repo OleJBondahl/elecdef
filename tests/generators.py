@@ -15,6 +15,8 @@ from shape import dataclasses_of_surface, enums_of_surface, hints
 if TYPE_CHECKING:
     from hypothesis.strategies import SearchStrategy
 
+from refdef import Aspect, Designation, Level
+
 from elecdef import At, Block, Quantity, Range, Role, Unit
 from elecdef.system import Key
 
@@ -144,6 +146,12 @@ def auto(cls: type) -> SearchStrategy[object]:
     return built.filter(lambda value: value is not None)
 
 
+def _designations() -> SearchStrategy[Designation]:
+    aspects = st.sampled_from([Aspect.FUNCTION, Aspect.PRODUCT, Aspect.LOCATION])
+    level = st.builds(Level, aspects, st.just("K"), st.integers(min_value=1, max_value=9))
+    return st.lists(level, max_size=2).map(tuple).map(lambda levels: Designation(levels))
+
+
 def _hand() -> dict[type, SearchStrategy[object]]:
     """The classes whose constructor the annotations alone do not describe."""
     return {
@@ -151,6 +159,7 @@ def _hand() -> dict[type, SearchStrategy[object]]:
         Range: range_of(),
         At: _conditions(),
         Block: st.just(Block()),
+        Designation: _designations(),
         Key: st.lists(_SEGMENT, min_size=1, max_size=2).map(tuple).map(Key),
     }
 

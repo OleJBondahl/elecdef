@@ -100,7 +100,9 @@ D9_TABLE: dict[str, str] = {
     "Contactor.aux": ORDERED,
     "Contactor.main": ORDERED,
     "Core.colour": ORDERED,
+    "Container.interface": SET,
     "Key.segments": ORDERED,
+    "Node.terminals": SET,
     "CoreColour.colours": ORDERED,
     "Device.links": SET,
     "Device.terminals": ORDERED,
@@ -127,7 +129,9 @@ D9_TABLE: dict[str, str] = {
     "TerminalBlock.sides": ORDERED,
 }
 # D9: SET fields that are canonicalised at construction today.
-D9_CANONICAL = frozenset({"At.items", "Terminal.alternates"})
+D9_CANONICAL = frozenset(
+    {"At.items", "Container.interface", "Node.terminals", "Terminal.alternates"}
+)
 # D9: SET fields not put in canonical order at construction (G-row: canonical order).
 D9_SET_BREACHES = frozenset(
     {
@@ -171,6 +175,7 @@ D40_REASONS: dict[str, str] = {
     "Fuse.indicator": "False: not claimed; becomes bool | None under D40",
     "FuseHolder.disconnect": "False: not claimed; becomes bool | None under D40",
     "FuseHolder.indicator": "False: not claimed; becomes bool | None under D40",
+    "Occurrence.installed": "True: built into the system; becomes bool | None under D40",
     "SupplyInput.terminals": "the plus and minus terminals of a DC input; becomes () under D40",
 }
 
@@ -409,7 +414,7 @@ def test_d26_a_foreign_enum_in_at():
 
 # D24: a field is defined when its `field(metadata=...)` carries a `definition`. Fields without
 # one today; a ceiling that only falls (the definitions land later).
-D24_UNDEFINED = 265
+D24_UNDEFINED = 261
 
 
 def undefined_fields(classes: list[shape.Dataclass] | None = None) -> int:

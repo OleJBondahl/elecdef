@@ -3,7 +3,6 @@
 retired = [
     "Channel.pins",
     "Coil.own_pins",
-    "Conductor",
     "Conductor.area",
     "Conductor.colour",
     "Conductor.conductor_class",

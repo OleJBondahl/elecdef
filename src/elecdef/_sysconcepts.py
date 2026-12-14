@@ -39,6 +39,11 @@ _BUILT = {
     "ConductorType.BUSBAR": "a rigid bar that carries current",
     "ConductorType.TRACE": "a conductor path on a printed board",
     "ConductorType.BRIDGE": "a link between adjacent terminals of one strip",
+    "TerminalRef": "a reference to one terminal of an occurrence by marking and side",
+    "Container": "a structural level of the system with its boundary terminals",
+    "Occurrence": "one use of a product, a block or a container at a place in the system",
+    "Node": "terminals the engineer declares to be one electrical node",
+    "Conductor": "a conductor between two terminals, with no direction",
     "NotSupported": "the refusal of a reserved concept, naming it",
 }
 _RESERVED = {

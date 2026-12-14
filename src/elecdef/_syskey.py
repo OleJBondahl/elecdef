@@ -20,6 +20,14 @@ __all__ = [
 _KEY = meta("The key of the element this reference names.", "Key")
 
 
+SEP = "\x00"  # a control character, which no key segment or marking may hold
+
+
+def key_order(key: Key) -> str:
+    """The text a key sorts by: its segments joined by a separator no segment can hold."""
+    return SEP.join(key.segments)
+
+
 class NotSupported(TypeError):  # noqa: N818 - the name is fixed by the design
     """A concept the library reserves but does not build; its message is the concept's name."""
 

@@ -140,6 +140,11 @@ elecdef.system.AspectRef: a reference that names an aspect node by its key.
 elecdef.system.ContainerRole: the structural level a container stands for: circuit group, group, unit or system.
 elecdef.system.ConductorType: what construction of conductor a conductor is: wire, core, busbar, trace or bridge.
 elecdef.system.NotSupported: the TypeError that refuses a reserved concept, naming it.
+elecdef.system.TerminalRef: a reference to one terminal of an occurrence by its marking and side; no side is exact.
+elecdef.system.Container: a structural level of the system and its boundary terminals, in canonical order.
+elecdef.system.Occurrence: one use of a product, a block or a container at a place in the system, with an optional designation.
+elecdef.system.Node: the terminals the engineer declares to be one electrical node, and the rail it is, if any.
+elecdef.system.Conductor: a conductor between two terminals, with no direction; a core names its carrier.
 elecdef.conductor.ConductorProduct: one conductor: material, class, cross-section, gauge, insulation, temperature and colour.
 elecdef.cable.Cable: a cable: conductor, cores, screen, sheath and ratings; its terminals are one per core plus SH.
 elecdef.cable.Core: one core of a cable: number, colour, pair, role and own conductor.
