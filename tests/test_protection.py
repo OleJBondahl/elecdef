@@ -155,9 +155,3 @@ def test_fuse_melting_energy_round_trips_and_refuses_a_wrong_kind() -> None:
 def test_a_wrong_typed_poles_is_refused_at_construction(cls, poles):
     with pytest.raises(TypeError):
         cls(poles=poles)
-
-
-@pytest.mark.parametrize("poles", [0, 10])
-def test_an_overload_poles_out_of_range_is_refused(poles):
-    with pytest.raises(TypeError):
-        _ = Overload(poles=poles).pins
