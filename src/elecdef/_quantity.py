@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum, auto
 
+from elecdef._fields import check_fields
+
 
 class Kind(Enum):
     """The physical kind a unit belongs to; conversion and comparison stay inside one kind."""
@@ -113,12 +115,10 @@ class Quantity:
     unit: Unit
 
     def __post_init__(self) -> None:
-        """Refuse a value that is not a finite Decimal and a unit that is not a Unit."""
-        if not isinstance(self.value, Decimal) or not self.value.is_finite():
+        """Refuse a field of the wrong type and a value that is not finite."""
+        check_fields(self)
+        if not self.value.is_finite():
             message = f"a Quantity holds a finite Decimal, not {self.value!r}"
-            raise TypeError(message)
-        if not isinstance(self.unit, Unit):
-            message = f"a Quantity holds a Unit, not {self.unit!r}"
             raise TypeError(message)
 
     @classmethod

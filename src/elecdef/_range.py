@@ -20,18 +20,13 @@ class Role(Enum):
     REFERENCE = auto()
 
 
-def _key(condition: object) -> Kind | type[Enum]:
+def _key(condition: Quantity | Range | Enum) -> Kind | type[Enum]:
     """The kind a condition is stated for: a Kind for a Quantity or Range, else its enum class."""
     if isinstance(condition, Quantity):
         return condition.unit.kind
     if isinstance(condition, Range):
         return condition.kind
-    if isinstance(condition, Enum):
-        return type(condition)
-    message = (
-        f"a condition is a Quantity, a Range or an enum member, not {type(condition).__name__}"
-    )
-    raise TypeError(message)
+    return type(condition)
 
 
 def _order(key: Kind | type[Enum]) -> tuple[int, int | str]:
@@ -46,7 +41,10 @@ class At:
     items: tuple[Quantity | Range | Enum, ...]
 
     def __init__(self, *conds: Quantity | Range | Enum) -> None:
-        """Sort the conditions; two of one kind are a TypeError."""
+        """Sort the conditions; a wrong type or two of one kind is a TypeError."""
+        object.__setattr__(self, "items", conds)
+        if conds:  # the empty At is Range's default, built before Range exists to resolve
+            check_fields(self)
         keys = [_key(cond) for cond in conds]
         if len(set(keys)) != len(keys):
             message = "two conditions of one kind in an At"
@@ -83,16 +81,11 @@ class Range:
     at: At = At()
 
     def __post_init__(self) -> None:
-        """Refuse a missing end, ends of two kinds, and a wrong type."""
-        if not isinstance(self.role, Role) or not isinstance(self.at, At):
-            message = "a Range takes a Role and an At"
-            raise TypeError(message)
+        """Refuse a field of the wrong type, a missing end and ends of two kinds."""
+        check_fields(self)
         ends = self._ends()
         if not ends:
             message = "a Range needs at least one end"
-            raise TypeError(message)
-        if not all(isinstance(end, Quantity) for end in ends):
-            message = "the ends of a Range are Quantities"
             raise TypeError(message)
         if len({end.unit.kind for end in ends}) != 1:
             message = "the ends of a Range share one kind"

@@ -20,9 +20,21 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from shape import assert_breaches, dataclasses_of_surface, hints
 
-from elecdef import At, CircuitBreaker, Contact, Quantity, Unit, check, pick
+from elecdef import (
+    At,
+    CircuitBreaker,
+    Contact,
+    Product,
+    Quantity,
+    Range,
+    Role,
+    Symbol,
+    Unit,
+    check,
+    pick,
+)
 from elecdef._quantity import Kind
-from elecdef.cable import core_colour
+from elecdef.cable import TypeCode, core_colour
 from elecdef.pins import Link, Marking, Pin, contact_pins, pair_poles, pin_side, poles, throws
 from elecdef.vocab import ConductorMark, ContactFeature, ContactForm
 
@@ -33,9 +45,7 @@ _UNION = (typing.Union, types.UnionType)
 # D11 holds at zero: no field of a surface dataclass takes a wrong-typed value.
 BREACHES_D11: frozenset[str] = frozenset()
 # D11 gate use: a surface dataclass with init fields whose construction does not reach check_fields.
-BREACHES_D11_BLOCKS: frozenset[str] = frozenset(
-    {"At", "Product", "Quantity", "Range", "Symbol", "TypeCode"}
-)
+BREACHES_D11_BLOCKS: frozenset[str] = frozenset()
 # Appendix B gap: D18, a parse function returns None or takes a non-str.
 BREACHES_D18: frozenset[str] = frozenset(
     {
@@ -447,6 +457,26 @@ def test_d11_a_wrong_typed_field_is_refused_at_construction(
     """A set, a list, a str, a Quantity, a None in a tuple and a bool are each refused."""
     with pytest.raises(TypeError):
         cls(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda: Quantity(Decimal(1), "V"),
+        lambda: Range(Role.RATED, min=1),
+        lambda: At(1),
+        lambda: Symbol("k", version=True),
+        lambda: TypeCode("x", "y"),
+        lambda: Product(1, "m", Contact()),
+    ],
+    ids=["quantity", "range", "at", "symbol", "typecode", "product"],
+)
+def test_d11_the_formerly_hand_checked_classes_refuse_a_wrong_type(
+    build: Callable[[], object],
+) -> None:
+    """Each class that once checked by hand still refuses a wrong-typed field."""
+    with pytest.raises(TypeError):
+        build()
 
 
 def test_d11_a_valid_contact_hashes() -> None:

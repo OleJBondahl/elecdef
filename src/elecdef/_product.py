@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from elecdef._block import Block
+from elecdef._fields import check_fields
 
 __all__ = ["Product", "Symbol"]
 
@@ -18,13 +19,8 @@ class Symbol:
     version: int
 
     def __post_init__(self) -> None:
-        """Refuse a key that is not a str and a version that is not an int."""
-        if not isinstance(self.key, str):
-            message = f"key is a str, not {type(self.key).__name__}"
-            raise TypeError(message)
-        if not isinstance(self.version, int) or isinstance(self.version, bool):
-            message = f"version is an int, not {type(self.version).__name__}"
-            raise TypeError(message)
+        """Refuse a field of the wrong type."""
+        check_fields(self)
 
 
 @dataclass(frozen=True)
@@ -40,15 +36,5 @@ class Product:
     name: str | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a text that is not a str and a block that is not a Block."""
-        for field_name in ("mpn", "manufacturer"):
-            value = getattr(self, field_name)
-            if not isinstance(value, str):
-                message = f"{field_name} is a str, not {type(value).__name__}"
-                raise TypeError(message)
-        if self.name is not None and not isinstance(self.name, str):
-            message = f"name is a str, not {type(self.name).__name__}"
-            raise TypeError(message)
-        if not isinstance(self.block, Block):
-            message = f"block is a Block, not {type(self.block).__name__}"
-            raise TypeError(message)
+        """Refuse a field of the wrong type."""
+        check_fields(self)

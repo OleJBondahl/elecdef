@@ -47,13 +47,8 @@ class TypeCode:
     text: str
 
     def __post_init__(self) -> None:
-        """Refuse a scheme that is not a Scheme and a text that is not a str."""
-        if not isinstance(self.scheme, Scheme):
-            message = f"scheme is a Scheme, not {type(self.scheme).__name__}"
-            raise TypeError(message)
-        if not isinstance(self.text, str):
-            message = f"text is a str, not {type(self.text).__name__}"
-            raise TypeError(message)
+        """Refuse a field of the wrong type."""
+        check_fields(self)
 
 
 @dataclass(frozen=True)
