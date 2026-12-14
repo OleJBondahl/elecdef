@@ -11,9 +11,12 @@ from elecdef._syskey import (
     RailRef,
 )
 from elecdef._sysnet import Conductor, Node
+from elecdef._sysstructure import AspectNode, Placement, Supply, SupplyRail
+from elecdef._system import System
 from elecdef._systerminal import Container, Occurrence, TerminalRef
 
 __all__ = [
+    "AspectNode",
     "AspectRef",
     "Conductor",
     "ConductorType",
@@ -25,6 +28,10 @@ __all__ = [
     "NotSupported",
     "Occurrence",
     "OccurrenceRef",
+    "Placement",
     "RailRef",
+    "Supply",
+    "SupplyRail",
+    "System",
     "TerminalRef",
 ]

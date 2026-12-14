@@ -44,6 +44,11 @@ _BUILT = {
     "Occurrence": "one use of a product, a block or a container at a place in the system",
     "Node": "terminals the engineer declares to be one electrical node",
     "Conductor": "a conductor between two terminals, with no direction",
+    "AspectNode": "a node of one view of the system: function, location or product",
+    "Placement": "an occurrence placed in an aspect node",
+    "Supply": "what powers the system: its current kind, rails and entry",
+    "SupplyRail": "a rail of a supply with its nominal voltage",
+    "System": "the occurrences, nodes, conductors, aspects, placements and supplies of one system",
     "NotSupported": "the refusal of a reserved concept, naming it",
 }
 _RESERVED = {

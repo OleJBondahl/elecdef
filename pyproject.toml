@@ -182,6 +182,7 @@ ignore_names = [
     "A2S", "KA2S", "parse", "i2t", "L1", "L2", "L3", "of",
     # system layer: enum members and the refusal `reserved`, which only the tests and a later reader reach
     "CIRCUIT_GROUP", "GROUP", "UNIT", "SYSTEM", "BUSBAR", "TRACE", "reserved", "designation", "installed",
+    "aspect", "children", "conductors_at", "node", "placement",
 ]
 
 [tool.family]

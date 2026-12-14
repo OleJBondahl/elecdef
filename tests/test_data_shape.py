@@ -103,6 +103,15 @@ D9_TABLE: dict[str, str] = {
     "Container.interface": SET,
     "Key.segments": ORDERED,
     "Node.terminals": SET,
+    "Supply.rails": SET,
+    "Supply.terminals": SET,
+    "SupplyRail.strips": SET,
+    "System.aspects": SET,
+    "System.conductors": SET,
+    "System.nodes": SET,
+    "System.occurrences": SET,
+    "System.placements": SET,
+    "System.supplies": SET,
     "CoreColour.colours": ORDERED,
     "Device.links": SET,
     "Device.terminals": ORDERED,
@@ -130,7 +139,21 @@ D9_TABLE: dict[str, str] = {
 }
 # D9: SET fields that are canonicalised at construction today.
 D9_CANONICAL = frozenset(
-    {"At.items", "Container.interface", "Node.terminals", "Terminal.alternates"}
+    {
+        "At.items",
+        "Container.interface",
+        "Node.terminals",
+        "Supply.rails",
+        "Supply.terminals",
+        "SupplyRail.strips",
+        "System.aspects",
+        "System.conductors",
+        "System.nodes",
+        "System.occurrences",
+        "System.placements",
+        "System.supplies",
+        "Terminal.alternates",
+    }
 )
 # D9: SET fields not put in canonical order at construction (G-row: canonical order).
 D9_SET_BREACHES = frozenset(
@@ -185,6 +208,14 @@ class PlantedInitFalse:
     """A planted D1 breach: an init=False field inside equality."""
 
     derived: int = field(init=False, default=0)
+
+
+@dataclass(frozen=True)
+class PlantedIndex:
+    """A lookup index is exempt from D10 (init=False); a dict that is an init field is not."""
+
+    index: dict[str, int] = field(init=False, compare=False, hash=False, repr=False)
+    wrong: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -281,6 +312,7 @@ def test_d10_every_field_type_is_on_the_list():
 
 def test_d10_can_fail():
     assert shape.fields_with_leaf_breach([PlantedLeaf]) == {"PlantedLeaf.members"}
+    assert shape.fields_with_leaf_breach([PlantedIndex]) == {"PlantedIndex.wrong"}
 
 
 def test_d12_no_class_writes_equality_or_hash():

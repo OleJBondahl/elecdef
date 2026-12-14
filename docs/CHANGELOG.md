@@ -5,6 +5,7 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- `elecdef.system` gains `AspectNode`, `Placement`, `Supply`, `SupplyRail` and `System`: the six collections are sets in canonical order (a repeated key is a `TypeError`), and nine lookups (`occurrence`, `node`, `rail`, `aspect`, `conductor`, `placement`, `supply`, `children`, `conductors_at`) read indexes built once.
 - `elecdef.system` gains `TerminalRef`, `Container`, `Occurrence`, `Node` and `Conductor`. `Terminal`'s four fields carry a definition; `Occurrence.installed` defaults to True.
 - New door `elecdef.system`: `Key`, the references `OccurrenceRef`, `NodeRef`, `RailRef` and `AspectRef`, the enums `ContainerRole` and `ConductorType`, and `NotSupported`, the `TypeError` that refuses a reserved concept. The surface printer lists an exception as a class.
 - elecdef depends on refdef 0.4.0, exact pin (family rule F1 is one-way: a library lists the family library it imports); `label` and `segments` join the `str` field allowlist.

@@ -56,3 +56,38 @@ wire = Conductor(Key(("w1",)), a=b, b=a, kind=ConductorType.WIRE)
 assert wire == Conductor(Key(("w1",)), a=a, b=b, kind=ConductorType.WIRE)
 assert Node(Key(("n1",)), terminals=(b, a)) == Node(Key(("n1",)), terminals=(a, b))
 ```
+
+## Structure, supply and the system
+
+An `AspectNode` is a node of one view (function, location or product) and a `Placement` puts an occurrence in it. A `Supply` has a current kind and `SupplyRail`s; a rail's voltage is a `Quantity` of voltage (zero and a negative value are allowed). A `System` holds six collections, each a set in canonical order: a repeated key is a `TypeError`. Its lookups read indexes built once, and return the element or `None`.
+
+```python
+from refdef import Aspect
+
+from elecdef import Coil, Quantity
+from elecdef.system import (
+    AspectNode,
+    AspectRef,
+    Key,
+    Occurrence,
+    OccurrenceRef,
+    Placement,
+    RailRef,
+    Supply,
+    SupplyRail,
+    System,
+)
+from elecdef.vocab import Current
+
+relay = Occurrence(Key(("cabinet", "k1")), of=Coil())
+view = AspectNode(Key(("function",)), aspect=Aspect.FUNCTION, label="Motor start")
+placed = Placement(Key(("p1",)), occurrence=OccurrenceRef(relay.key), aspect=AspectRef(view.key))
+rail = SupplyRail(Key(("s1", "24")), name="24 V", voltage=Quantity.parse("24 V"))
+supply = Supply(Key(("s1",)), current=Current.DC, rails=(rail,))
+system = System(occurrences=(relay,), aspects=(view,), placements=(placed,), supplies=(supply,))
+assert system.occurrence(OccurrenceRef(relay.key)) == relay
+assert system.rail(RailRef(rail.key)) == rail
+assert system.children(Key(("cabinet",))) == (relay,)
+assert system.supply(Key(("absent",))) is None
+assert System(occurrences=(relay,), aspects=(view,)) == System(aspects=(view,), occurrences=(relay,))
+```

@@ -594,6 +594,9 @@ class Port(kind: 'PortKind', count: 'int' = 1, connector: 'Connector | None' = N
     A data port: its kind, how many there are and the connector it takes, if stated.
 
 ## elecdef.system
+class AspectNode(key: 'Key', *, aspect: 'Aspect', label: 'str') -> 'None'
+    A node of one view of the system: its key is a prefix of its items' keys.
+
 class AspectRef(key: 'Key') -> 'None'
     A reference to an aspect node.
 
@@ -627,8 +630,20 @@ class Occurrence(key: 'Key', *, of: 'Product | Block | Container', designation: 
 class OccurrenceRef(key: 'Key') -> 'None'
     A reference to an occurrence.
 
+class Placement(key: 'Key', *, occurrence: 'OccurrenceRef', aspect: 'AspectRef') -> 'None'
+    An occurrence placed in an aspect node.
+
 class RailRef(key: 'Key') -> 'None'
     A reference to a supply rail.
+
+class Supply(key: 'Key', *, current: 'Current', rails: 'tuple[SupplyRail, ...]' = (), at: 'Key | None' = None, terminals: 'tuple[TerminalRef, ...]' = ()) -> 'None'
+    A supply: its current kind, its rails, where it enters and the terminals that carry it.
+
+class SupplyRail(key: 'Key', *, name: 'str', voltage: 'Quantity', strips: 'tuple[Key, ...]' = ()) -> 'None'
+    A rail of a supply: a reference target, so keyed.
+
+class System(*, occurrences: 'tuple[Occurrence, ...]' = (), nodes: 'tuple[Node, ...]' = (), conductors: 'tuple[Conductor, ...]' = (), aspects: 'tuple[AspectNode, ...]' = (), placements: 'tuple[Placement, ...]' = (), supplies: 'tuple[Supply, ...]' = ()) -> 'None'
+    A system: its occurrences, nodes, conductors, aspects, placements and supplies.
 
 class TerminalRef(*, at: 'OccurrenceRef', marking: 'str', side: 'Side | None' = None) -> 'None'
     A reference to one terminal of an occurrence, by its marking and side.

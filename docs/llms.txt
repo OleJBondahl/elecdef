@@ -145,6 +145,11 @@ elecdef.system.Container: a structural level of the system and its boundary term
 elecdef.system.Occurrence: one use of a product, a block or a container at a place in the system, with an optional designation.
 elecdef.system.Node: the terminals the engineer declares to be one electrical node, and the rail it is, if any.
 elecdef.system.Conductor: a conductor between two terminals, with no direction; a core names its carrier.
+elecdef.system.AspectNode: a node of one view of the system, function, location or product, with its label.
+elecdef.system.Placement: an occurrence placed in an aspect node.
+elecdef.system.Supply: what powers the system: its current kind, its rails, where it enters and the terminals that carry it.
+elecdef.system.SupplyRail: a rail of a supply: its name, its nominal voltage and the strips that make it up.
+elecdef.system.System: the occurrences, nodes, conductors, aspects, placements and supplies of one system, each a set, with O(1) lookups.
 elecdef.conductor.ConductorProduct: one conductor: material, class, cross-section, gauge, insulation, temperature and colour.
 elecdef.cable.Cable: a cable: conductor, cores, screen, sheath and ratings; its terminals are one per core plus SH.
 elecdef.cable.Core: one core of a cable: number, colour, pair, role and own conductor.

@@ -104,22 +104,25 @@ def field_key(cls: Dataclass, name: str) -> str:
 
 
 def fields_with_leaf_breach(classes: list[Dataclass] | None = None) -> set[str]:
-    """`Class.field` of each field with an annotation leaf outside D10's list."""
+    """`Class.field` of each init field with an annotation leaf outside D10's list.
+
+    A lookup index is `init=False` (D1, D20) and is the one place a `dict` is held.
+    """
     found = set()
     for cls in classes or every_dataclass():
         resolved = typing.get_type_hints(cls)
         for item in dataclasses.fields(cls):
-            if not all(_allowed_leaf(m) for m in _members(resolved[item.name])):
+            if item.init and not all(_allowed_leaf(m) for m in _members(resolved[item.name])):
                 found.add(field_key(cls, item.name))
     return found
 
 
 def tuple_fields(classes: list[Dataclass] | None = None) -> set[str]:
-    """`Class.field` of each field whose annotation is a tuple or holds one in a union."""
+    """`Class.field` of each init field whose annotation is a tuple or holds one in a union."""
     found = set()
     for cls in classes or every_dataclass():
         resolved = typing.get_type_hints(cls)
-        for item in dataclasses.fields(cls):
+        for item in (each for each in dataclasses.fields(cls) if each.init):
             parts = typing.get_args(resolved[item.name]) or (resolved[item.name],)
             if typing.get_origin(resolved[item.name]) is tuple or any(
                 typing.get_origin(p) is tuple for p in parts
