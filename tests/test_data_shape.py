@@ -354,7 +354,7 @@ def test_d40_can_fail():
 
 MALFORMED = sorted((family.ROOT / "tests" / "fixtures" / "malformed").glob("*.py"))
 # D14: `raise TypeError` lines under src that no malformed fixture reaches (a ceiling that falls).
-D14_UNCOVERED = 40
+D14_UNCOVERED = 37
 
 
 def test_d14_every_type_error_line_has_a_malformed_fixture():

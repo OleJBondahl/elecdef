@@ -30,35 +30,8 @@ CLASSES = dataclasses_of_surface()
 _ALLOWED = (TypeError, ValueError)
 _UNION = (typing.Union, types.UnionType)
 
-# Appendix B gap: D11, each entry is a field that accepts a wrong type.
-BREACHES_D11: frozenset[str] = frozenset(
-    {
-        "ContactCircuit.closed_at_rest",
-        "ContactCircuit.common",
-        "ContactCircuit.throw",
-        "Core.conductor",
-        "Core.role",
-        "CoreColour.colours",
-        "CoreColour.number",
-        "CoreColour.screen",
-        "Issue.code",
-        "Issue.message",
-        "Issue.subject",
-        "Level.kind",
-        "Level.potential",
-        "Link.closed_at_rest",
-        "Link.kind",
-        "Pick.issue",
-        "Pin.alternates",
-        "Pin.marking",
-        "Pin.role",
-        "Pin.side",
-        "Pole.line",
-        "Pole.pins",
-        "Port.connector",
-        "Port.kind",
-    }
-)
+# D11 holds at zero: no field of a surface dataclass takes a wrong-typed value.
+BREACHES_D11: frozenset[str] = frozenset()
 # Appendix B gap: D18, a parse function returns None or takes a non-str.
 BREACHES_D18: frozenset[str] = frozenset(
     {

@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- Every surface value refuses a wrong-typed field at construction with a `TypeError` (a list for a tuple, a set for a frozenset, any object for an enum, a bool for an int, a `Quantity` for a `Range`); `Contact.features` takes a `frozenset`, and `Rating.power_loss` no longer takes a bare `Quantity`.
+
 ## 0.9.1 (2026-12-09)
 
 - Data-standard gates: a shape gate, law tests, a shape version and a typing gate (`tests/typing/accept.py`, `tests/typing/refuse.py`), each with a can-fail test.

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from elecdef._fields import check_fields
 from elecdef.vocab import Colour
 
 _SCREEN = "SH"
@@ -22,7 +23,8 @@ class CoreColour:
     protective: bool = field(init=False)
 
     def __post_init__(self) -> None:
-        """Set `protective` from the colours: green-yellow alone."""
+        """Refuse a field of the wrong type, then set `protective`: green-yellow alone."""
+        check_fields(self)
         object.__setattr__(self, "protective", self.colours == (Colour.GNYE,))
 
     @property

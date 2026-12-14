@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from enum import Enum, auto
 
+from elecdef._fields import check_fields
+
 
 class IssueCode(Enum):
     """The closed set of issue codes; `check` reports the first eight, `pick` the last two."""
@@ -26,3 +28,7 @@ class Issue:
     code: IssueCode
     message: str
     subject: str
+
+    def __post_init__(self) -> None:
+        """Refuse a field of the wrong type."""
+        check_fields(self)

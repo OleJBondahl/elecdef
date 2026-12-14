@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from elecdef._block import Block, figure
 from elecdef._body import Body
+from elecdef._fields import check_fields
 from elecdef._quantity import Kind
 from elecdef._range import Range
 from elecdef.connector import Connector
@@ -24,9 +25,10 @@ class Port:
     connector: Connector | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a count that is not a positive int."""
+        """Refuse a field of the wrong type, and a count below 1."""
+        check_fields(self)
         count = self.count
-        if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        if count < 1:
             message = f"count is a positive int, not {count!r}"
             raise TypeError(message)
 

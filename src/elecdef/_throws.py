@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from elecdef._fields import check_fields
 from elecdef._pinorder import marking_key
 from elecdef.pins import Link, LinkKind, Pin, PinRole
 
@@ -18,6 +19,10 @@ class ContactCircuit:
     common: Pin
     throw: Pin
     closed_at_rest: bool
+
+    def __post_init__(self) -> None:
+        """Refuse a field of the wrong type."""
+        check_fields(self)
 
 
 def _throw(link: Link, by_marking: dict[str, Pin]) -> ContactCircuit | None:

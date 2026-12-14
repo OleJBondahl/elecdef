@@ -6,6 +6,7 @@ from typing import ClassVar
 from elecdef._block import Block, figure
 from elecdef._body import Body
 from elecdef._connection import Connection
+from elecdef._fields import check_fields
 from elecdef._product import Symbol
 from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range
@@ -32,10 +33,8 @@ class Level:
     kind: LevelKind
 
     def __post_init__(self) -> None:
-        """Refuse a marking that is not a str."""
-        if not isinstance(self.marking, str):
-            message = f"marking is a str, not {type(self.marking).__name__}"
-            raise TypeError(message)
+        """Refuse a field of the wrong type."""
+        check_fields(self)
 
     @property
     def pins(self) -> tuple[Pin, ...]:

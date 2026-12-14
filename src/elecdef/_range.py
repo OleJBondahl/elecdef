@@ -5,6 +5,7 @@ from decimal import Decimal
 from enum import Enum, auto
 from fractions import Fraction
 
+from elecdef._fields import check_fields
 from elecdef._issue import Issue, IssueCode
 from elecdef._quantity import Kind, Quantity
 
@@ -157,7 +158,8 @@ class Pick:
     issue: Issue | None = None
 
     def __post_init__(self) -> None:
-        """Hold exactly one of `found` and `issue`."""
+        """Refuse a field of the wrong type, and hold exactly one of `found` and `issue`."""
+        check_fields(self)
         if (self.found is None) == (self.issue is None):
             message = "a Pick holds exactly one of found and issue"
             raise TypeError(message)

@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 
+from elecdef._fields import check_fields
 from elecdef._pinorder import line_marking, line_number, marking_key
 from elecdef.pins import Link, LinkKind, Pin, PinRole, Side
 
@@ -16,6 +17,10 @@ class Pole:
 
     line: Pin | None
     pins: tuple[Pin, ...]
+
+    def __post_init__(self) -> None:
+        """Refuse a field of the wrong type."""
+        check_fields(self)
 
 
 def _line(group: list[Pin]) -> Pin | None:

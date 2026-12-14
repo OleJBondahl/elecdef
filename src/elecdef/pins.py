@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum, auto
 
+from elecdef._fields import check_fields
 from elecdef.vocab import ContactForm
 
 __all__ = [
@@ -77,6 +78,10 @@ class Pin:
     side: Side | None = None
     alternates: tuple[str, ...] = ()
 
+    def __post_init__(self) -> None:
+        """Refuse a field of the wrong type."""
+        check_fields(self)
+
 
 @dataclass(frozen=True)
 class Link:
@@ -87,11 +92,9 @@ class Link:
     closed_at_rest: bool | None = None
 
     def __post_init__(self) -> None:
-        """Refuse markings that are not a tuple of exactly two str."""
-        pair = self.markings
-        if not (
-            isinstance(pair, tuple) and len(pair) == _PAIR and all(isinstance(m, str) for m in pair)
-        ):
+        """Refuse a field of the wrong type, and markings that are not exactly two."""
+        check_fields(self)
+        if len(self.markings) != _PAIR:
             message = "markings is a tuple of exactly two str"
             raise TypeError(message)
 

@@ -5,6 +5,7 @@ from typing import ClassVar
 
 from elecdef._block import Block, figure
 from elecdef._corecolour import CoreColour, core_colour
+from elecdef._fields import check_fields
 from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range, Ranges
 from elecdef.conductor import Conductor
@@ -27,17 +28,8 @@ class Core:
     conductor: Conductor | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a number or pair that is not an int and a colour that is not a tuple of Colour."""
-        for name in ("number", "pair"):
-            value = getattr(self, name)
-            if value is not None and (not isinstance(value, int) or isinstance(value, bool)):
-                message = f"{name} is an int, not {type(value).__name__}"
-                raise TypeError(message)
-        if not isinstance(self.colour, tuple) or not all(
-            isinstance(c, Colour) for c in self.colour
-        ):
-            message = "colour is a tuple of Colour"
-            raise TypeError(message)
+        """Refuse a field of the wrong type."""
+        check_fields(self)
 
     @property
     def marking(self) -> str:
