@@ -91,3 +91,12 @@ def test_a_silent_reserved_name_is_found() -> None:
     muted = silent(lambda name, table: None)  # noqa: ARG005 - the planted silent refusal
     assert muted == [r.name for r in CONCEPTS if r.status is Status.RESERVED]
     assert muted
+
+
+def test_a_reserved_name_is_no_name_of_the_door() -> None:
+    module = importlib.import_module(DOOR)
+    for row in CONCEPTS:
+        if row.status is Status.RESERVED:
+            assert not hasattr(module, row.name)
+            with pytest.raises(NotSupported, match=row.name):
+                reserved(row.name)

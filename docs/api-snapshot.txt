@@ -54,7 +54,7 @@ class Issue(code: 'IssueCode', message: 'str', subject: 'str') -> 'None'
     One finding: a code, a message and the subject path it concerns, such as `coil.voltage`.
 
 class IssueCode
-    The closed set of issue codes; `check` reports the first eight, `pick` the last two.
+    The closed set of issue codes: `check` reports eight or two, `pick` two.
 
 class Overload(poles: 'int | None' = None, setting: 'Range | None' = None, trip_class: 'TripClass | None' = None, reset: 'Reset | None' = None, phase_failure: 'bool' = False, aux: 'tuple[Contact, ...]' = (), connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A motor overload relay: main terminals per pole, then auxiliaries numbered OVERLOAD.
@@ -119,8 +119,8 @@ class TerminalBlock(kind: 'LevelKind | None' = None, levels: 'tuple[Level, ...]'
 class Unit
     A unit of one kind with an exact factor to the base unit; `U.V(24)` builds a Quantity.
 
-check(block: 'Block | Product') -> 'tuple[Issue, ...]'
-    Report the content issues of a block, or of the block inside a Product, as a tuple.
+check(block: 'Block | Product | System') -> 'tuple[Issue, ...]'
+    Report the content issues of a block, of a Product's block or of a System, as a tuple.
 
     A figure a block kind needs is reported only inside a Product; a bare block is a template.
 

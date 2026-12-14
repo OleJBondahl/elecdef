@@ -1,6 +1,7 @@
 """`check`: the content issues of a block or a Product, reported as values and never raised."""
 
 from elecdef._block import Block
+from elecdef._checksystem import system_issues
 from elecdef._checkterminals import (
     conflicting_rest_issues,
     duplicate_issues,
@@ -12,6 +13,7 @@ from elecdef._checkwalk import join, walk
 from elecdef._issue import Issue, IssueCode
 from elecdef._product import Product
 from elecdef._range import Range
+from elecdef._system import System
 
 __all__ = ["check"]
 
@@ -48,17 +50,19 @@ def _block_issues(path: str, block: Block, *, product: bool) -> list[Issue]:
     return found
 
 
-def check(block: Block | Product) -> tuple[Issue, ...]:
-    """Report the content issues of a block, or of the block inside a Product, as a tuple.
+def check(block: Block | Product | System) -> tuple[Issue, ...]:
+    """Report the content issues of a block, of a Product's block or of a System, as a tuple.
 
     A figure a block kind needs is reported only inside a Product; a bare block is a template.
     """
+    if isinstance(block, System):
+        return system_issues(block)
     if isinstance(block, Product):
         root, product = block.block, True
     elif isinstance(block, Block):
         root, product = block, False
     else:
-        message = f"check takes a Block or a Product, not {type(block).__name__}"
+        message = f"check takes a Block, a Product or a System, not {type(block).__name__}"
         raise TypeError(message)
     found: list[Issue] = []
     for path, item in walk(root):

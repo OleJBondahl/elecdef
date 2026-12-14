@@ -7,7 +7,7 @@ from elecdef._fields import check_fields
 
 
 class IssueCode(Enum):
-    """The closed set of issue codes; `check` reports the first eight, `pick` the last two."""
+    """The closed set of issue codes: `check` reports eight or two, `pick` two."""
 
     END_ORDER = auto()
     DUPLICATE_MARKING = auto()
@@ -19,6 +19,8 @@ class IssueCode(Enum):
     UNKNOWN_CLASS = auto()
     NO_RATING = auto()
     AMBIGUOUS_RATING = auto()
+    DANGLING_KEY = auto()
+    UNKNOWN_TERMINAL = auto()
 
 
 @dataclass(frozen=True)

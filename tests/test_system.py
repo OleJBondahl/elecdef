@@ -4,10 +4,12 @@ from collections.abc import Callable
 from dataclasses import replace
 
 import pytest
+from refdef import Aspect
 
-from elecdef import Coil, Quantity
+from elecdef import Coil, IssueCode, Quantity, check
 from elecdef import _system as _system_module
 from elecdef.system import (
+    AspectNode,
     AspectRef,
     Conductor,
     ConductorType,
@@ -18,6 +20,7 @@ from elecdef.system import (
     NodeRef,
     Occurrence,
     OccurrenceRef,
+    Placement,
     RailRef,
     Supply,
     SupplyRail,
@@ -201,3 +204,103 @@ def test_a_lookup_that_scans_is_found(monkeypatch) -> None:
         return replace(system).children(Key(("cab",)))
 
     assert _builds_after_lookups(monkeypatch, scanning) > 0
+
+
+def _clean() -> System:
+    relay = Occurrence(Key(("k1",)), of=Coil())
+    board = Occurrence(
+        Key(("x",)),
+        of=Container(role=ContainerRole.UNIT, interface=(Terminal("X1", TerminalRole.SIGNAL),)),
+    )
+    view = AspectNode(Key(("view",)), aspect=Aspect.FUNCTION, label="Start")
+    return System(
+        occurrences=(relay, board),
+        nodes=(Node(Key(("n",)), terminals=(ref("k1", marking="A1"), ref("x", marking="X1"))),),
+        conductors=(wire(ref("k1", marking="A1"), ref("x", marking="X1")),),
+        aspects=(view,),
+        placements=(
+            Placement(Key(("p",)), occurrence=OccurrenceRef(relay.key), aspect=AspectRef(view.key)),
+        ),
+        supplies=(Supply(Key(("s",)), current=Current.DC, at=board.key),),
+    )
+
+
+def test_a_clean_system_reports_nothing() -> None:
+    assert check(_clean()) == ()
+
+
+def test_each_reference_that_names_nothing_is_reported_at_its_path() -> None:
+    absent, base = Key(("absent",)), _clean()
+    cases = {
+        "nodes[0].terminals[0]": replace(
+            base, nodes=(Node(Key(("n",)), terminals=(ref("absent"),)),)
+        ),
+        "nodes[0].rail": replace(base, nodes=(Node(Key(("n",)), rail=RailRef(absent)),)),
+        "conductors[0].a": replace(base, conductors=(wire(ref("absent"), ref("x", marking="X1")),)),
+        "conductors[0].carrier": replace(
+            base,
+            conductors=(
+                Conductor(
+                    Key(("w",)),
+                    a=ref("k1", marking="A1"),
+                    b=ref("x", marking="X1"),
+                    kind=ConductorType.CORE,
+                    carrier=absent,
+                ),
+            ),
+        ),
+        "placements[0].occurrence": replace(
+            base,
+            placements=(
+                Placement(
+                    Key(("p",)), occurrence=OccurrenceRef(absent), aspect=AspectRef(Key(("view",)))
+                ),
+            ),
+        ),
+        "placements[0].aspect": replace(
+            base,
+            placements=(
+                Placement(
+                    Key(("p",)), occurrence=OccurrenceRef(Key(("k1",))), aspect=AspectRef(absent)
+                ),
+            ),
+        ),
+        "supplies[0].at": replace(
+            base, supplies=(Supply(Key(("s",)), current=Current.DC, at=absent),)
+        ),
+        "supplies[0].terminals[0]": replace(
+            base, supplies=(Supply(Key(("s",)), current=Current.DC, terminals=(ref("absent"),)),)
+        ),
+        "supplies[0].rails[0].strips[0]": replace(
+            base,
+            supplies=(
+                Supply(
+                    Key(("s",)),
+                    current=Current.DC,
+                    rails=(
+                        SupplyRail(
+                            Key(("r",)), name="0 V", voltage=Quantity.parse("0 V"), strips=(absent,)
+                        ),
+                    ),
+                ),
+            ),
+        ),
+    }
+    for subject, system in cases.items():
+        assert [(i.code, i.subject) for i in check(system)] == [(IssueCode.DANGLING_KEY, subject)]
+
+
+def test_an_unknown_terminal_is_told_from_an_absent_occurrence() -> None:
+    base = _clean()
+    wrong_side = ref("x", marking="X1", side=Side.A)
+    unknown = [ref("k1", marking="99"), ref("x", marking="X2"), wrong_side]
+    for terminal in unknown:
+        system = replace(base, nodes=(Node(Key(("n",)), terminals=(terminal,)),))
+        assert [i.code for i in check(system)] == [IssueCode.UNKNOWN_TERMINAL]
+
+
+def test_check_judges_structure_only() -> None:
+    """A node that its conductors do not join, and a conductor in no node, are no issue."""
+    base = _clean()
+    assert check(replace(base, nodes=())) == ()
+    assert check(replace(base, conductors=())) == ()

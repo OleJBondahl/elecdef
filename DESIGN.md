@@ -122,13 +122,41 @@ footprint, class letter) and never copies a block value out of it.
 
 ### 3.6 Issues
 
-`check(block | product) -> tuple[Issue, ...]` reports content problems as values: an end below
+`check(block | product | system) -> tuple[Issue, ...]` reports content problems as values: an end below
 another, a marking that repeats, a marking outside the character set, a link naming no terminal, a
 rest state on a link that is not switched, a rest state its terminal roles contradict, a
 block kind missing a figure it needs, a class outside the catalogue. An `Issue` is `(code:
-IssueCode, message, subject)`. `IssueCode` has ten members: the eight that `check` reports and the
-two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`). A malformed call (a wrong type, a wrong
+IssueCode, message, subject)`. `IssueCode` has twelve members: the eight that `check` reports of a block, the
+two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`) and the two that `check` reports of a
+system (`DANGLING_KEY`, `UNKNOWN_TERMINAL`). A malformed call (a wrong type, a wrong
 kind, two conditions of one kind in an `At`) raises `TypeError`; content never does.
+
+### 3.7 The system layer
+
+`elecdef.system` is the door of a system of occurrences: values only, no file, no parser. It holds a refdef `Designation`
+and never parses or prints one. Seven concepts: the type (today's `Product` and `Block`), the occurrence, the terminal,
+the node, the conductor, the structure (aspect nodes and placements) and the supply.
+
+| Concept | Names | Rule |
+|---|---|---|
+| Key | `Key` | one or more text segments, each non-empty, NFC, no control character; a path names its parent; never a designation, a position or a count |
+| Reference | `OccurrenceRef`, `NodeRef`, `RailRef`, `AspectRef` | one field `key`; each target kind has one reference type; a bare `Key` types an element's own key, and the few fields the table leaves untyped (`Conductor.carrier`, `Supply.at`, `SupplyRail.strips`) |
+| Occurrence | `Occurrence`, `Container`, `ContainerRole` | `of` is a `Product`, a `Block` or a `Container`; the interface lives on the container only |
+| Terminal | `Terminal`, `TerminalRef` | a reference names the occurrence, the marking and the side; the side is exact, `None` means one side |
+| Node | `Node` | the terminals the engineer declares to be one electrical node, and the rail it is |
+| Conductor | `Conductor`, `ConductorType` | two different ends, no direction (stored in canonical order); a core, and only a core, names its carrier |
+| Structure | `AspectNode`, `Placement` | views of the system by refdef `Aspect`; an occurrence is placed in an aspect node |
+| Supply | `Supply`, `SupplyRail` | a current kind, rails with a nominal voltage (zero and negative allowed), strips and terminals |
+
+`System` holds six collections (`occurrences`, `nodes`, `conductors`, `aspects`, `placements`, `supplies`), each a set stored
+as a tuple in canonical order; two elements of one key are malformed. Lookups are O(1) over indexes built once at construction;
+`replace` builds a new system and its indexes. `check(system)` reports `DANGLING_KEY` and `UNKNOWN_TERMINAL` only. Whether a node
+agrees with its conductors is not a check of this library.
+
+The concept table is data (private), each name BUILT or RESERVED. A reserved name raises `NotSupported(name)`, a `TypeError`.
+Reserved: `Assembly`, `Variant` (beyond built in or only drawn), `PhaseGroup`, `SignalNode`, `BusNode`, `ProtocolNode`,
+`ScreenCore`, `HarnessBlock`, `FaultCurrent`, `Capacity`, `Coupling` and `DictionaryId`. These are the holes: nothing is
+dropped or defaulted in silence. No text form, shape version, reader or writer ships with the layer.
 
 ## 4. v1 catalogue
 
@@ -168,7 +196,7 @@ value is confirmed; a contested row waits.
 Top level (`elecdef.__all__`): `Unit`, `Quantity`, `Range`, `Ranges`, `Role`, `At`, `pick`,
 `Pick`, `Issue`, `IssueCode`, `check`, `Symbol`, `Product`, `Body`, `Rating`, `Connection`,
 `Contact`, `Coil`, `Relay`, `Contactor`, `ContactBlock`, `Overload`, `TerminalBlock`, `Fuse`,
-`CircuitBreaker`, `PowerSupply`, `PlcCard`, `Device`. Twelve doors, each with its own `__all__` of the
+`CircuitBreaker`, `PowerSupply`, `PlcCard`, `Device`. Thirteen doors, each with its own `__all__` of the
 names not exported at top level: `elecdef.vocab` (`Kind` and every vocabulary enum),
 `elecdef.terminals` (`Terminal`, `TerminalRole`, `Side`, `Link`, `LinkKind`, `Marking`, `ContactCircuit`, `Pole` and the marking
 functions, `throws` and `poles`), `elecdef.connections` (`SCREW`, `SPRING_CAGE`, `PUSH_IN`, `TENSION`, `IDC`, `CRIMP`,
@@ -176,7 +204,7 @@ functions, `throws` and `poles`), `elecdef.connections` (`SCREW`, `SPRING_CAGE`,
 `elecdef.supply` (`SupplyInput`), `elecdef.fuse` (`FuseHolder`), `elecdef.plc` (`Channel`,
 `ChannelGroup`, `DigitalInput`, `DigitalOutput`, `AnalogIo`), `elecdef.terminal_block` (`Level`),
 `elecdef.conductor` (`ConductorProduct`), `elecdef.cable` (`Cable`, `Core`, `TypeCode`),
-`elecdef.connector` (`Connector`), `elecdef.computer` (`Computer`, `Port`). The examples in this file assume `from elecdef import
+`elecdef.connector` (`Connector`), `elecdef.computer` (`Computer`, `Port`), `elecdef.system` (the system layer, section 3.7). The examples in this file assume `from elecdef import
 Unit as U`. `python -m elecdef api` prints every surface name with its signature and docstring;
 `docs/api-snapshot.txt` is that output, and a test fails when they differ.
 

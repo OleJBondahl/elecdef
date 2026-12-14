@@ -184,11 +184,12 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
   repeated marking, a marking outside the character set, a link naming no terminal, a rest state on a link that is not switched, a rest state its terminal roles contradict, a figure a block
   kind needs and lacks, a class outside the catalogue; `IssueCode` has these eight codes
   (`END_ORDER`, `DUPLICATE_MARKING`, `BAD_MARKING`, `DANGLING_LINK`, `STRAY_REST_STATE`, `CONFLICTING_REST_STATE`,
-  `MISSING_FIGURE`, `UNKNOWN_CLASS`) and the two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`), ten in all.
+  `MISSING_FIGURE`, `UNKNOWN_CLASS`) the two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`) and the two that `check` reports of a
+  system (`DANGLING_KEY`, `UNKNOWN_TERMINAL`), twelve in all.
   `IssueCode` grows by addition only: a new code arrives with a data-standard rule naming it, and no code
   is renamed, reused or removed.
-  GATE: `tests/test_check.py` asserts the `IssueCode` members equal these ten, has one
-  fixture per member that produces it, and asserts that `check` emits only the eight.
+  GATE: `tests/test_check.py` asserts the `IssueCode` members equal these twelve, has one
+  fixture per member that produces it, and asserts that `check` of a block emits only the eight.
 - **E17.** A block names its symbol by `Symbol(key, version)` and holds nothing else of it.
   GATE: `tests/test_blocks.py` fails a dataclass field named `symbol` whose annotation is not
   `Symbol | None` and any dataclass field named exactly `geometry`, `port`, `outline` or `glyph`.

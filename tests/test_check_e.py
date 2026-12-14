@@ -38,7 +38,7 @@ from elecdef.terminals import Link, LinkKind, Terminal, TerminalRole
 from elecdef.vocab import CoilKind, ContactForm, LevelKind, Potential
 
 FIXTURES = Path(__file__).parent / "fixtures" / "issues"
-TEN = {
+CODES = {
     "END_ORDER",
     "DUPLICATE_MARKING",
     "BAD_MARKING",
@@ -49,6 +49,8 @@ TEN = {
     "UNKNOWN_CLASS",
     "NO_RATING",
     "AMBIGUOUS_RATING",
+    "DANGLING_KEY",
+    "UNKNOWN_TERMINAL",
 }
 PICK_CODES = {IssueCode.NO_RATING, IssueCode.AMBIGUOUS_RATING}
 STEMS = {
@@ -62,6 +64,8 @@ STEMS = {
     "unknown_class": IssueCode.UNKNOWN_CLASS,
     "pick_no_rating": IssueCode.NO_RATING,
     "pick_ambiguous": IssueCode.AMBIGUOUS_RATING,
+    "dangling_key": IssueCode.DANGLING_KEY,
+    "unknown_terminal": IssueCode.UNKNOWN_TERMINAL,
 }
 COIL = Coil(CoilKind.DC, voltage=(Range(Role.RATED, nom=U.V(24)),))
 CONTACT = Contact(ContactForm.MAKE)
@@ -115,18 +119,18 @@ def _codes(issues: tuple[Issue, ...]) -> set[IssueCode]:
 
 
 def test_issue_code_is_exactly_the_ten() -> None:
-    """IssueCode has exactly the ten codes."""
-    assert {code.name for code in IssueCode} == TEN
+    """IssueCode has exactly the twelve codes."""
+    assert {code.name for code in IssueCode} == CODES
 
 
 def test_every_code_has_a_fixture_named_for_it() -> None:
-    """The fixtures cover all ten codes and each reports only the code its name gives."""
+    """The fixtures cover all twelve codes and each reports only the code its name gives."""
     seen: set[IssueCode] = set()
     for path, issues, _via in _fixtures():
         assert issues, path.name
         assert _codes(tuple(issues)) == {STEMS[path.stem]}, path.name
         seen |= _codes(tuple(issues))
-    assert {code.name for code in seen} == TEN
+    assert {code.name for code in seen} == CODES
 
 
 def test_check_fixtures_report_no_pick_code() -> None:
