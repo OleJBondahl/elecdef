@@ -1,4 +1,4 @@
-"""E12 gate (SupplyInput half): a supply block draws voltage and current, and holds its pins."""
+"""E12 gate (SupplyInput half): a supply block draws voltage and current, and holds terminals."""
 
 import dataclasses
 
@@ -7,16 +7,16 @@ import pytest
 import elecdef.connections
 from elecdef import Range, Role
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
-from elecdef.pins import Pin, PinRole
 from elecdef.supply import SupplyInput
+from elecdef.terminals import Terminal, TerminalRole
 
 
-def test_default_pins_are_plus_and_minus() -> None:
-    """The default pins are exactly a plus and a minus, with no side."""
-    pins = SupplyInput().pins
-    assert [(pin.marking, pin.role, pin.side) for pin in pins] == [
-        ("+", PinRole.PLUS, None),
-        ("-", PinRole.MINUS, None),
+def test_default_terminals_are_plus_and_minus() -> None:
+    """The default terminals are exactly a plus and a minus, with no side."""
+    terminals = SupplyInput().terminals
+    assert [(terminal.marking, terminal.role, terminal.side) for terminal in terminals] == [
+        ("+", TerminalRole.PLUS, None),
+        ("-", TerminalRole.MINUS, None),
     ]
 
 
@@ -44,14 +44,18 @@ def test_current_range_in_voltage_is_refused() -> None:
         SupplyInput(voltage=current)  # ty: ignore[invalid-argument-type] - refused on purpose
 
 
-def test_replacing_connection_keeps_pins() -> None:
-    """Setting the connection to the screw leaf keeps the default pins."""
+def test_replacing_connection_keeps_terminals() -> None:
+    """Setting the connection to the screw leaf keeps the default terminals."""
     supply = dataclasses.replace(SupplyInput(), connection=elecdef.connections.SCREW)
     assert supply.connection == elecdef.connections.SCREW
-    assert supply.pins == SupplyInput().pins
+    assert supply.terminals == SupplyInput().terminals
 
 
-def test_given_pins_are_kept() -> None:
-    """Pins given as L, N and PE are held as given."""
-    pins = (Pin("L", PinRole.SUPPLY), Pin("N", PinRole.SUPPLY), Pin("PE", PinRole.PE))
-    assert SupplyInput(pins=pins).pins == pins
+def test_given_terminals_are_kept() -> None:
+    """Terminals given as L, N and PE are held as given."""
+    terminals = (
+        Terminal("L", TerminalRole.SUPPLY),
+        Terminal("N", TerminalRole.SUPPLY),
+        Terminal("PE", TerminalRole.PE),
+    )
+    assert SupplyInput(terminals=terminals).terminals == terminals

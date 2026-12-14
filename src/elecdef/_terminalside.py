@@ -1,12 +1,12 @@
 """The side of a part a marking states."""
 
-from elecdef._pinorder import line_number, marking_key
-from elecdef.pins import Side
+from elecdef._terminalorder import line_number, marking_key
+from elecdef.terminals import Side
 
 _COIL_SIDES = {"A1": Side.A, "A2": Side.B}
 
 
-def pin_side(marking: str) -> Side | None:
+def terminal_side(marking: str) -> Side | None:
     """The side a marking states: odd numbers and a coil's `A1` are side A, even ones and `A2` B.
 
     Any other marking states none.

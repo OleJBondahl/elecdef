@@ -1,7 +1,7 @@
 """`check`: the content issues of a block or a Product, reported as values and never raised."""
 
 from elecdef._block import Block
-from elecdef._checkpins import (
+from elecdef._checkterminals import (
     conflicting_rest_issues,
     duplicate_issues,
     link_issues,

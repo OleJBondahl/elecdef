@@ -14,7 +14,7 @@ __all__ = ["ConductorProduct"]
 class ConductorProduct(Block):
     """One conductor: material, stranding class, cross-section, gauge, insulation and colour.
 
-    It has no pins; a product must fill the area.
+    It has no terminals; a product must fill the area.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("area",)

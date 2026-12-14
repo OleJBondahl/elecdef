@@ -1,4 +1,4 @@
-"""The Coil block: the drive of a relay or contactor, with its A1 and A2 pins."""
+"""The Coil block: the drive of a relay or contactor, with its A1 and A2 terminals."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -8,7 +8,7 @@ from elecdef._connection import Connection
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
-from elecdef.pins import Link, Pin, PinRole
+from elecdef.terminals import Link, Terminal, TerminalRole
 from elecdef.vocab import CoilKind, Suppression
 
 __all__ = ["Coil"]
@@ -16,9 +16,9 @@ __all__ = ["Coil"]
 
 @dataclass(frozen=True)
 class Coil(Block):
-    """One coil: kind, drive figures, suppression, and the pins computed from kind and suppression.
+    """One coil: kind, drive figures, suppression, and terminals computed from kind and suppression.
 
-    `own_pins` holds only pins the author gave; with none, `pins` is A1 and A2 read on every access.
+    `own_terminals` holds only authored terminals; else `terminals` is A1 and A2, read on access.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("voltage",)
@@ -34,19 +34,23 @@ class Coil(Block):
     release_time: Range | None = figure(Kind.TIME)
     suppression: Suppression | None = None
     connection: Connection | None = None
-    own_pins: tuple[Pin, ...] = ()
+    own_terminals: tuple[Terminal, ...] = ()
     symbol: Symbol | None = None
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The author's `own_pins`, else A1 and A2 (PLUS and MINUS for a DC coil with a diode)."""
-        if self.own_pins:
-            return self.own_pins
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The author's `own_terminals`, else A1 and A2 (PLUS and MINUS for DC coil with diode)."""
+        if self.own_terminals:
+            return self.own_terminals
         polar = self.kind is CoilKind.DC and self.suppression is Suppression.DIODE
-        first, second = (PinRole.PLUS, PinRole.MINUS) if polar else (PinRole.COIL, PinRole.COIL)
-        return Pin("A1", first), Pin("A2", second)
+        first, second = (
+            (TerminalRole.PLUS, TerminalRole.MINUS)
+            if polar
+            else (TerminalRole.COIL, TerminalRole.COIL)
+        )
+        return Terminal("A1", first), Terminal("A2", second)
 
     @property
     def links(self) -> tuple[Link, ...]:
-        """A coil joins no pins."""
+        """A coil joins no terminals."""
         return ()

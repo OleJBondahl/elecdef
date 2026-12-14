@@ -86,34 +86,34 @@ assert symbol.version == 1
 
 ## Coil, Contact and Relay
 
-`Coil` and `Contact` store only the pins their author gives. Their pins and links are read on every access, and a `Relay` numbers its contacts 1 to n each time, so `replace` never leaves a stale marking. `Contactor` numbers `main` contacts as MAIN, then `aux` as AUX; `ContactBlock` numbers AUX from `numbered_from`.
+`Coil` and `Contact` store only the terminals their author gives. Their terminals and links are read on every access, and a `Relay` numbers its contacts 1 to n each time, so `replace` never leaves a stale marking. `Contactor` numbers `main` contacts as MAIN, then `aux` as AUX; `ContactBlock` numbers AUX from `numbered_from`.
 
 ```python
 from dataclasses import replace
 
 from elecdef import Coil, Contact, ContactBlock, Contactor, Relay, Range, Role, Unit as U
-from elecdef.pins import PinRole
+from elecdef.terminals import TerminalRole
 from elecdef.vocab import CoilKind, ContactFeature, ContactForm, RelayKind, Suppression
 
 coil = Coil(CoilKind.DC, suppression=Suppression.DIODE, voltage=Range(Role.RATED, nom=U.V(24)))
 co = Contact(ContactForm.CHANGEOVER, voltage=Range(Role.LIMITING, max=U.V(250)))
 assert co.voltage[0].max == U.V(250)
 relay = Relay(contacts=(co, co), coil=coil)
-assert [pin.marking for pin in relay.pins] == ["A1", "A2", "11", "12", "14", "21", "22", "24"]
-assert relay.pins[0].role is PinRole.PLUS
-assert [pin.marking for pin in replace(relay, kind=RelayKind.TIMER).pins][2] == "15"
+assert [terminal.marking for terminal in relay.terminals] == ["A1", "A2", "11", "12", "14", "21", "22", "24"]
+assert relay.terminals[0].role is TerminalRole.PLUS
+assert [terminal.marking for terminal in replace(relay, kind=RelayKind.TIMER).terminals][2] == "15"
 
 mirror = Contact(ContactForm.BREAK, features=frozenset({ContactFeature.MIRROR}))
 contactor = Contactor(coil, (Contact(ContactForm.MAKE),) * 3, (mirror,))
-assert [pin.marking for pin in contactor.pins][-2:] == ["11", "12"]
+assert [terminal.marking for terminal in contactor.terminals][-2:] == ["11", "12"]
 
 block = ContactBlock((Contact(ContactForm.MAKE), Contact(ContactForm.BREAK)), numbered_from=5)
-assert [pin.marking for pin in block.pins] == ["53", "54", "61", "62"]
+assert [terminal.marking for terminal in block.terminals] == ["53", "54", "61", "62"]
 ```
 
 ## TerminalBlock and Level
 
-`TerminalBlock` holds the levels of a terminal; each `Level` gives a pin, and a fuse or disconnect level gives a second pin `marking'` and a link.
+`TerminalBlock` holds the levels of a terminal; each `Level` gives a terminal, and a fuse or disconnect level gives a second terminal `marking'` and a link.
 
 ```python
 from elecdef import TerminalBlock
@@ -121,25 +121,25 @@ from elecdef.terminal_block import Level
 from elecdef.vocab import LevelKind, Potential
 
 block = TerminalBlock(levels=(Level("1", Potential.L, LevelKind.FUSE),))
-assert [pin.marking for pin in block.pins] == ["1", "1'"]
+assert [terminal.marking for terminal in block.terminals] == ["1", "1'"]
 assert len(block.links) == 1
 ```
 
 ## Connector
 
-`Connector` states a connector family and its poles; its pins run from 1 to the poles.
+`Connector` states a connector family and its poles; its terminals run from 1 to the poles.
 
 ```python
 from elecdef.connector import Connector
 from elecdef.vocab import ConnectorFamily
 
 connector = Connector(family=ConnectorFamily.M12, poles=4)
-assert [pin.marking for pin in connector.pins] == ["1", "2", "3", "4"]
+assert [terminal.marking for terminal in connector.terminals] == ["1", "2", "3", "4"]
 ```
 
 ## Computer and Port
 
-`Computer` gives its supply pins, then one pin per `Port` instance.
+`Computer` gives its supply terminals, then one terminal per `Port` instance.
 
 ```python
 from elecdef.computer import Computer, Port
@@ -147,29 +147,29 @@ from elecdef.supply import SupplyInput
 from elecdef.vocab import PortKind
 
 computer = Computer(supply=SupplyInput(), ports=(Port(PortKind.ETHERNET, 2),))
-assert [pin.marking for pin in computer.pins][-2:] == ["ETHERNET1", "ETHERNET2"]
+assert [terminal.marking for terminal in computer.terminals][-2:] == ["ETHERNET1", "ETHERNET2"]
 ```
 
 ## Device
 
-`Device` holds pins and links given outright, for a thing with no block yet.
+`Device` holds terminals and links given outright, for a thing with no block yet.
 
 ```python
 from elecdef import Device
-from elecdef.pins import Pin, PinRole
+from elecdef.terminals import Terminal, TerminalRole
 
-device = Device(pins=(Pin("1", PinRole.SIGNAL),))
-assert device.pins[0].marking == "1"
+device = Device(terminals=(Terminal("1", TerminalRole.SIGNAL),))
+assert device.terminals[0].marking == "1"
 ```
 
 ## PowerSupply and PlcCard
 
-A `PlcCard` numbers the channels of its groups 1..N and reads its pins on every access; a `PowerSupply` reads its input, output and OK-contact pins the same way.
+A `PlcCard` numbers the channels of its groups 1..N and reads its terminals on every access; a `PowerSupply` reads its input, output and OK-contact terminals the same way.
 
 ```python
 from elecdef import Contact, PlcCard, PowerSupply
 from elecdef.connections import PUSH_IN
-from elecdef.pins import Pin, PinRole
+from elecdef.terminals import Terminal, TerminalRole
 from elecdef.plc import AnalogIo, Channel, ChannelGroup, DigitalInput, DigitalOutput
 from elecdef.supply import SupplyInput
 from elecdef.vocab import ContactForm, Signal
@@ -185,21 +185,21 @@ assert DigitalOutput().short_circuit_protected is None
 assert AnalogIo().bits is None
 card = PlcCard(supply=SupplyInput(), groups=(group,))
 assert [channel.number for channel in card.channels] == [1, 2]
-assert [pin.marking for pin in card.pins] == ["+", "-", "1", "2", "1M"]
+assert [terminal.marking for terminal in card.terminals] == ["+", "-", "1", "2", "1M"]
 
-mains = SupplyInput(pins=(Pin("L", PinRole.LINE), Pin("N", PinRole.LINE), Pin("PE", PinRole.PE)))
+mains = SupplyInput(terminals=(Terminal("L", TerminalRole.LINE), Terminal("N", TerminalRole.LINE), Terminal("PE", TerminalRole.PE)))
 psu = PowerSupply(input=mains, ok_contact=Contact(ContactForm.MAKE))
-assert [pin.marking for pin in psu.pins] == ["L", "N", "PE", "+", "-", "13", "14"]
+assert [terminal.marking for terminal in psu.terminals] == ["L", "N", "PE", "+", "-", "13", "14"]
 ```
 
 ## Overload, Fuse and CircuitBreaker
 
-`Overload` gives a main pin pair per pole, then its auxiliaries numbered 95 to 98; `Fuse`, `FuseHolder` and `CircuitBreaker` give a line pin and a load pin per pole.
+`Overload` gives a main terminal pair per pole, then its auxiliaries numbered 95 to 98; `Fuse`, `FuseHolder` and `CircuitBreaker` give a line terminal and a load terminal per pole.
 
 ```python
 from elecdef import CircuitBreaker, Contact, Fuse, Overload, Range, Role, Unit
 from elecdef.fuse import FuseHolder
-from elecdef.pins import LinkKind
+from elecdef.terminals import LinkKind
 from elecdef.vocab import ContactForm, Reset, TripClass, TripCurve
 
 overload = Overload(
@@ -210,11 +210,11 @@ overload = Overload(
     phase_failure=True,
     aux=(Contact(ContactForm.BREAK), Contact(ContactForm.MAKE)),
 )
-assert [pin.marking for pin in overload.pins][-4:] == ["95", "96", "97", "98"]
+assert [terminal.marking for terminal in overload.terminals][-4:] == ["95", "96", "97", "98"]
 fuse = Fuse(current=Range(Role.RATED, nom=Unit.A(16)))
 assert fuse.links[0].kind is LinkKind.PROTECTIVE
-assert [pin.marking for pin in FuseHolder(poles=2).pins] == ["1", "2", "3", "4"]
-assert len(CircuitBreaker(poles=2, curve=TripCurve.C).pins) == 4
+assert [terminal.marking for terminal in FuseHolder(poles=2).terminals] == ["1", "2", "3", "4"]
+assert len(CircuitBreaker(poles=2, curve=TripCurve.C).terminals) == 4
 ```
 
 ## Product and check

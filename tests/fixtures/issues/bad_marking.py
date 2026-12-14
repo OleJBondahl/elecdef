@@ -1,10 +1,10 @@
-"""A pin whose marking holds a space reports BAD_MARKING."""
+"""A terminal whose marking holds a space reports BAD_MARKING."""
 
 from elecdef import Device, check
-from elecdef.pins import Pin, PinRole
+from elecdef.terminals import Terminal, TerminalRole
 
 VIA = "check"
 
 
 def issues():
-    return check(Device(pins=(Pin("a b", PinRole.SIGNAL),)))
+    return check(Device(terminals=(Terminal("a b", TerminalRole.SIGNAL),)))

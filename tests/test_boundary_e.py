@@ -1,13 +1,16 @@
 """E-side F5: no door callable takes, and no dataclass holds, a name from another home."""
 
 import dataclasses
+import enum
 import importlib
 import inspect
 import pkgutil
+import re
 from collections.abc import Callable
 from typing import Any
 
 import family
+import shape
 
 import elecdef
 from elecdef import Product, check
@@ -100,3 +103,42 @@ def test_checker_can_fail() -> None:
 
     assert _parameter_hits([("fake", fake)]) == ["fake(x)"]
     assert _field_hits([Fake]) == ["Fake.page"]
+
+
+_RETIRED_WORD = re.compile(r"(?<![A-Za-z])[Pp]ins?(?![a-z])|Pins?(?![a-z])")
+
+
+def _surface_names() -> list[str]:
+    """Every door name, each parameter of a door callable, each field and enum member."""
+    names = [
+        n for door in family.family_config(family.ROOT)["doors"] for n in family.door_names(door)
+    ]
+    names += [p for _, fn in _door_callables() for p in _parameters_of(fn)]
+    names += [f.name for c in _dataclass_types() for f in dataclasses.fields(c)]
+    names += [m for c in _enum_types() for m in c.__members__]
+    return names
+
+
+def _parameters_of(fn: Callable) -> list[str]:
+    try:
+        return list(inspect.signature(fn).parameters)
+    except ValueError, TypeError:
+        return []
+
+
+def _enum_types() -> list[Any]:
+    return [c for c in shape.surface().values() if issubclass(c, enum.Enum)]
+
+
+def _retired_word_hits(names: list[str]) -> list[str]:
+    return [n for n in names if _RETIRED_WORD.search(n)]
+
+
+def test_no_surface_name_uses_the_retired_pin_word() -> None:
+    """One word per concept: a connection point is a terminal, never a pin, on the whole surface."""
+    names = _surface_names()
+    assert len(names) > 300
+    assert _retired_word_hits(names) == []
+    planted = ["Pin", "PinRole", "pins", "own_pins", "contact_pins", "pin_side"]
+    assert _retired_word_hits(planted) == planted
+    assert _retired_word_hits(["pinned", "Terminal"]) == []

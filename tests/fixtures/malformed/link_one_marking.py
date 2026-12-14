@@ -1,6 +1,6 @@
 """A Link with one marking is malformed."""
 
-from elecdef.pins import Link, LinkKind
+from elecdef.terminals import Link, LinkKind
 
 
 def build():

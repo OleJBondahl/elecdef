@@ -1,29 +1,29 @@
-"""The private helpers that number contacts and join their pins for the composite blocks."""
+"""The private helpers that number contacts and join their terminals for the composite blocks."""
 
 from dataclasses import replace
 
 from elecdef._coil import Coil
 from elecdef._contact import Contact
-from elecdef.pins import Link, Marking, Pin
+from elecdef.terminals import Link, Marking, Terminal
 
 
 def _numbered(
     contacts: tuple[Contact, ...], scheme: Marking, first: int = 1
 ) -> tuple[Contact, ...]:
-    """The contacts set to `scheme` from number `first`; a contact with `own_pins` is kept."""
+    """The contacts set to `scheme` from number `first`; a contact with `own_terminals` is kept."""
     return tuple(
-        contact if contact.own_pins else replace(contact, number=number, scheme=scheme)
+        contact if contact.own_terminals else replace(contact, number=number, scheme=scheme)
         for number, contact in enumerate(contacts, first)
     )
 
 
 def _joined(
     coil: Coil | None, contacts: tuple[Contact, ...]
-) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-    """The coil pins, if any, then the pins and links of each contact in order."""
-    pins = coil.pins if coil else ()
+) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+    """The coil terminals, if any, then the terminals and links of each contact in order."""
+    terminals = coil.terminals if coil else ()
     links: tuple[Link, ...] = ()
     for contact in contacts:
-        pins += contact.pins
+        terminals += contact.terminals
         links += contact.links
-    return pins, links
+    return terminals, links

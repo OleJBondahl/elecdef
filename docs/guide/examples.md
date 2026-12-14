@@ -11,7 +11,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from elecdef import At, Coil, Contact, IssueCode, Product, Range, Relay, Role, Unit as U, check, connections, pick
-from elecdef.pins import LinkKind, PinRole
+from elecdef.terminals import LinkKind, TerminalRole
 from elecdef.vocab import ConductorKind, CoilKind, ContactForm, Current, Suppression, Utilisation
 
 SCREW_M3 = replace(
@@ -40,8 +40,8 @@ CO = Contact(
 RELAY = Product("DEMO-RLY-2CO-24DC", "Demo", Relay(contacts=(CO, CO), coil=COIL))
 block = RELAY.block
 
-assert [pin.marking for pin in block.pins] == ["A1", "A2", "11", "12", "14", "21", "22", "24"]
-assert block.pins[0].role is PinRole.PLUS
+assert [terminal.marking for terminal in block.terminals] == ["A1", "A2", "11", "12", "14", "21", "22", "24"]
+assert block.terminals[0].role is TerminalRole.PLUS
 links = {link.markings: link for link in block.links}
 assert links[("11", "12")].kind is LinkKind.SWITCHED and links[("11", "12")].closed_at_rest is True
 assert links[("11", "14")].kind is LinkKind.SWITCHED and links[("11", "14")].closed_at_rest is False
@@ -57,11 +57,11 @@ assert check(RELAY) == ()
 
 ## A contactor with a contact block and an overload relay
 
-Main contacts take the pins `1/L1 2/T1 3/L2 ...`, a mirror contact follows as `11 12`, and a contact block continues from a number you give. Coil figures are rows under `At`, and `pick` finds the apparent power of the held state at 60 Hz.
+Main contacts take the terminals `1/L1 2/T1 3/L2 ...`, a mirror contact follows as `11 12`, and a contact block continues from a number you give. Coil figures are rows under `At`, and `pick` finds the apparent power of the held state at 60 Hz.
 
 ```python
 from elecdef import At, Coil, Contact, ContactBlock, Contactor, Overload, Range, Role, Unit as U, pick
-from elecdef.pins import LinkKind
+from elecdef.terminals import LinkKind
 from elecdef.vocab import CoilKind, CoilState, ContactFeature, ContactForm, Current, Reset, TripClass
 
 coil = Coil(
@@ -75,13 +75,13 @@ coil = Coil(
 main = Contact(ContactForm.MAKE)
 mirror = Contact(ContactForm.BREAK, features=frozenset({ContactFeature.MIRROR}))
 contactor = Contactor(coil, (main, main, main), (mirror,))
-assert [pin.marking for pin in contactor.pins] == [
+assert [terminal.marking for terminal in contactor.terminals] == [
     "A1", "A2", "1/L1", "2/T1", "3/L2", "4/T2", "5/L3", "6/T3", "11", "12",
 ]
 assert pick(coil.apparent_power, CoilState.HOLD, U.HZ(60)).found.nom == U.VA(9)
 
 contact_block = ContactBlock((Contact(ContactForm.MAKE), Contact(ContactForm.BREAK)), numbered_from=5)
-assert [pin.marking for pin in contact_block.pins] == ["53", "54", "61", "62"]
+assert [terminal.marking for terminal in contact_block.terminals] == ["53", "54", "61", "62"]
 
 overload = Overload(
     poles=3,
@@ -91,7 +91,7 @@ overload = Overload(
     phase_failure=True,
     aux=(Contact(ContactForm.BREAK), Contact(ContactForm.MAKE)),
 )
-assert [pin.marking for pin in overload.pins] == [
+assert [terminal.marking for terminal in overload.terminals] == [
     "1/L1", "2/T1", "3/L2", "4/T2", "5/L3", "6/T3", "95", "96", "97", "98",
 ]
 assert {link.markings: link.kind for link in overload.links}[("95", "96")] is LinkKind.SWITCHED
@@ -130,7 +130,7 @@ card = PlcCard(
 )
 assert [channel.number for channel in card.channels] == list(range(1, 17))
 assert len({id(channel.electrical) for channel in card.channels}) == 1
-assert [pin.marking for pin in card.pins] == (
+assert [terminal.marking for terminal in card.terminals] == (
     ["+", "-"] + [str(n) for n in range(1, 9)] + ["1M"] + [str(n) for n in range(9, 17)] + ["2M"]
 )
 assert pick(card.supply.current, U.V(24)).found.nom == U.A("0.07")
@@ -138,7 +138,7 @@ assert pick(card.supply.current, U.V(24)).found.nom == U.A("0.07")
 
 ## Proposed rows
 
-The pins of a fuse, a breaker, a power supply, a terminal block and a cable are proposed. They are not proven against a source, and the review page lists them. The pages for [blocks](blocks.md) and [cables](cables.md) run them: `Fuse` gives `1 2` with a protective link, `CircuitBreaker(poles=2)` gives four pins, `PowerSupply` with an OK contact gives `L N PE + - 13 14`, and `Cable` with a screen ends in `SH`.
+The terminals of a fuse, a breaker, a power supply, a terminal block and a cable are proposed. They are not proven against a source, and the review page lists them. The pages for [blocks](blocks.md) and [cables](cables.md) run them: `Fuse` gives `1 2` with a protective link, `CircuitBreaker(poles=2)` gives four terminals, `PowerSupply` with an OK contact gives `L N PE + - 13 14`, and `Cable` with a screen ends in `SH`.
 
 ```python
 from elecdef import Range, Role, TerminalBlock, Unit as U
@@ -150,6 +150,6 @@ terminal = TerminalBlock(
     levels=(Level("1", Potential.L, LevelKind.FEED_THROUGH),),
     sides=(PUSH_IN, SCREW),
 )
-assert [pin.marking for pin in terminal.pins] == ["1"]
+assert [terminal.marking for terminal in terminal.terminals] == ["1"]
 assert len(terminal.sides) == 2
 ```

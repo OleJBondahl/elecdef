@@ -1,4 +1,4 @@
-"""The pin door: marking schemes and the pins and links of a contact."""
+"""The terminal door: marking schemes and the terminals and links of a contact."""
 
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -11,14 +11,14 @@ __all__ = [
     "Link",
     "LinkKind",
     "Marking",
-    "Pin",
-    "PinRole",
     "Pole",
     "Side",
-    "contact_pins",
+    "Terminal",
+    "TerminalRole",
+    "contact_terminals",
     "pair_poles",
-    "pin_side",
     "poles",
+    "terminal_side",
     "throws",
 ]
 
@@ -27,8 +27,8 @@ _MAX_N = 9
 _MARKING_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-.'")
 
 
-class PinRole(Enum):
-    """What a pin does in its part."""
+class TerminalRole(Enum):
+    """What a terminal does in its part."""
 
     COMMON = auto()
     MAKE = auto()
@@ -45,14 +45,14 @@ class PinRole(Enum):
 
 
 class Side(Enum):
-    """Which side of a part a pin is on."""
+    """Which side of a part a terminal is on."""
 
     A = auto()
     B = auto()
 
 
 class LinkKind(Enum):
-    """How two pins of a part are joined."""
+    """How two terminals of a part are joined."""
 
     CONDUCTIVE = auto()
     SWITCHED = auto()
@@ -70,11 +70,11 @@ class Marking(Enum):
 
 
 @dataclass(frozen=True)
-class Pin:
-    """One pin: its marking, its role, its side and the alternate markings it may carry."""
+class Terminal:
+    """One terminal: its marking, its role, its side and the alternate markings it may carry."""
 
     marking: str
-    role: PinRole
+    role: TerminalRole
     side: Side | None = None
     alternates: tuple[str, ...] = ()
 
@@ -85,7 +85,7 @@ class Pin:
 
 @dataclass(frozen=True)
 class Link:
-    """A join between the two pins named by `markings`; `closed_at_rest` is for a switched link."""
+    """A join between the two terminals in `markings`; `closed_at_rest` is for a switched link."""
 
     markings: tuple[str, ...]
     kind: LinkKind
@@ -104,9 +104,9 @@ def _is_marking(text: str) -> bool:
     return bool(text) and all(c in _MARKING_CHARS for c in text)
 
 
-_M, _B, _C = PinRole.MAKE, PinRole.BREAK, PinRole.COMMON
+_M, _B, _C = TerminalRole.MAKE, TerminalRole.BREAK, TerminalRole.COMMON
 
-# Rows are (marking template, role); link rows are (pin index, pin index, closed at rest).
+# Rows are (marking template, role); link rows are (terminal index, terminal index, closed at rest).
 # Template fields: n the contact index, a = 2n-1, b = 2n, c = 3n-2, d = 3n-1, e = 3n.
 _AUX = {
     ContactForm.MAKE: ((("{n}3", _M), ("{n}4", _M)), ((0, 1, False),)),
@@ -117,7 +117,10 @@ _AUX = {
     ),
 }
 _MAIN = {
-    ContactForm.MAKE: ((("{a}/L{n}", PinRole.LINE), ("{b}/T{n}", PinRole.LOAD)), ((0, 1, False),)),
+    ContactForm.MAKE: (
+        (("{a}/L{n}", TerminalRole.LINE), ("{b}/T{n}", TerminalRole.LOAD)),
+        ((0, 1, False),),
+    ),
 }
 _OVERLOAD = {
     ContactForm.MAKE: ((("97", _M), ("98", _M)), ((0, 1, False),)),
@@ -151,10 +154,10 @@ _SCHEMES = {
 }
 
 
-def contact_pins(
+def contact_terminals(
     form: ContactForm, n: int, scheme: Marking
-) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-    """Return the pins and links of contact `n` (1 to 9) in `form` under `scheme`.
+) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+    """Return the terminals and links of contact `n` (1 to 9) in `form` under `scheme`.
 
     Raises TypeError for an `n` out of range or a form the scheme does not have.
     """
@@ -166,15 +169,15 @@ def contact_pins(
         message = f"the {scheme.name} scheme has no {form.name} contact"
         raise TypeError(message)
     fields = {"n": n, "a": 2 * n - 1, "b": 2 * n, "c": 3 * n - 2, "d": 3 * n - 1, "e": 3 * n}
-    pin_rows, link_rows = rows
-    pins = tuple(Pin(template.format(**fields), role) for template, role in pin_rows)
+    terminal_rows, link_rows = rows
+    terminals = tuple(Terminal(template.format(**fields), role) for template, role in terminal_rows)
     links = tuple(
-        Link((pins[i].marking, pins[j].marking), LinkKind.SWITCHED, closed)
+        Link((terminals[i].marking, terminals[j].marking), LinkKind.SWITCHED, closed)
         for i, j, closed in link_rows
     )
-    return pins, links
+    return terminals, links
 
 
-from elecdef._pinside import pin_side  # noqa: E402 - needs Side above; re-exported here
-from elecdef._poles import Pole, pair_poles, poles  # noqa: E402 - needs Pin and Link above; re-exported here
-from elecdef._throws import ContactCircuit, throws  # noqa: E402 - needs Pin and Link above; re-exported here
+from elecdef._poles import Pole, pair_poles, poles  # noqa: E402 - needs Terminal and Link above; re-exported here
+from elecdef._terminalside import terminal_side  # noqa: E402 - needs Side above; re-exported here
+from elecdef._throws import ContactCircuit, throws  # noqa: E402 - needs Terminal and Link above; re-exported here

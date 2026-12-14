@@ -10,7 +10,7 @@ DOORS: tuple[str, ...] = (
     "elecdef",
     "elecdef.vocab",
     "elecdef.connections",
-    "elecdef.pins",
+    "elecdef.terminals",
     "elecdef.supply",
     "elecdef.plc",
     "elecdef.tables",

@@ -1,4 +1,4 @@
-"""Relay, Contactor and ContactBlock: composites whose pins come from their contacts and coil."""
+"""Relay, Contactor and ContactBlock: composites whose terminals come from contacts and coil."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -10,7 +10,7 @@ from elecdef._contact import Contact
 from elecdef._numbering import _joined, _numbered
 from elecdef._product import Symbol
 from elecdef._rating import Rating
-from elecdef.pins import Link, Marking, Pin
+from elecdef.terminals import Link, Marking, Terminal
 from elecdef.vocab import ActuatorKind, ContactForm, RelayKind, TimerFunction
 
 __all__ = ["ContactBlock", "Contactor", "Relay"]
@@ -20,7 +20,7 @@ __all__ = ["ContactBlock", "Contactor", "Relay"]
 class Relay(Block):
     """A relay: a coil and contacts numbered 1..n on every read (the timer scheme for a timer).
 
-    It owns no pin and no symbol of its own, so it has no connection.
+    It owns no terminal and no symbol of its own, so it has no connection.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("contacts",)
@@ -34,18 +34,18 @@ class Relay(Block):
     body: Body | None = None
 
     def __post_init__(self) -> None:
-        """Check the figures, then read the pins once so a number out of range fails here."""
+        """Check the figures, then read the terminals once so a number out of range fails here."""
         super().__post_init__()
-        _ = self.pins
+        _ = self.terminals
 
-    def _joined(self) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-        """The pins and links with the contacts numbered for the relay's kind."""
+    def _joined(self) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+        """The terminals and links with the contacts numbered for the relay's kind."""
         scheme = Marking.TIMER if self.kind is RelayKind.TIMER else Marking.AUX
         return _joined(self.coil, _numbered(self.contacts, scheme))
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The coil pins, then the pins of each contact."""
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The coil terminals, then the terminals of each contact."""
         return self._joined()[0]
 
     @property
@@ -68,21 +68,21 @@ class Contactor(Block):
     body: Body | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a main contact that is not a MAKE, then read the pins once."""
+        """Refuse a main contact that is not a MAKE, then read the terminals once."""
         super().__post_init__()
         if any(contact.form is not ContactForm.MAKE for contact in self.main):
             message = "a main contact is a MAKE contact"
             raise TypeError(message)
-        _ = self.pins
+        _ = self.terminals
 
-    def _joined(self) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-        """The pins and links with main and auxiliary contacts numbered by their schemes."""
+    def _joined(self) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+        """The terminals and links with main and auxiliary contacts numbered by their schemes."""
         contacts = _numbered(self.main, Marking.MAIN) + _numbered(self.aux, Marking.AUX)
         return _joined(self.coil, contacts)
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The coil pins, the main pins, then the auxiliary pins."""
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The coil terminals, the main terminals, then the auxiliary terminals."""
         return self._joined()[0]
 
     @property
@@ -102,17 +102,17 @@ class ContactBlock(Block):
     symbol: Symbol | None = None
 
     def __post_init__(self) -> None:
-        """Check the figures, then read the pins once so a number out of range fails here."""
+        """Check the figures, then read the terminals once so a number out of range fails here."""
         super().__post_init__()
-        _ = self.pins
+        _ = self.terminals
 
-    def _joined(self) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-        """The pins and links of the contacts numbered from `numbered_from`."""
+    def _joined(self) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+        """The terminals and links of the contacts numbered from `numbered_from`."""
         return _joined(None, _numbered(self.contacts, Marking.AUX, self.numbered_from))
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The pins of each contact."""
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The terminals of each contact."""
         return self._joined()[0]
 
     @property

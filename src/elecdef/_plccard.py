@@ -1,13 +1,13 @@
-"""The PlcCard block: groups of channels numbered 1..N, whose pins are read on every access."""
+"""The PlcCard block: groups of channels numbered 1..N, whose terminals are read on every access."""
 
 from dataclasses import dataclass
 from typing import ClassVar
 
 from elecdef._block import Block
 from elecdef._body import Body
-from elecdef.pins import Link, Pin, PinRole
 from elecdef.plc import Channel, ChannelGroup
 from elecdef.supply import SupplyInput
+from elecdef.terminals import Link, Terminal, TerminalRole
 from elecdef.vocab import Bus, CardForm, CardRole, Pl, Sil
 
 __all__ = ["PlcCard"]
@@ -28,7 +28,7 @@ def _channels(groups: tuple[ChannelGroup, ...]) -> tuple[tuple[Channel, ...], ..
 class PlcCard(Block):
     """A PLC card: supply, groups of channels, form, role, bus and safety levels.
 
-    It stores no pins: `pins` are the supply pins, then each group's channel pins and common pins.
+    It stores no terminals: `terminals` are the supply, channel and common terminals.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("groups",)
@@ -48,15 +48,15 @@ class PlcCard(Block):
         return tuple(channel for each in _channels(self.groups) for channel in each)
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The supply pins, then for each group its channel pins and its common pins."""
-        pins = self.supply.pins if self.supply else ()
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The supply terminals, then for each group its channel and common terminals."""
+        terminals = self.supply.terminals if self.supply else ()
         for group, channels in zip(self.groups, _channels(self.groups), strict=True):
-            pins += tuple(pin for channel in channels for pin in channel.pins)
-            pins += tuple(Pin(marking, PinRole.COMMON) for marking in group.common)
-        return pins
+            terminals += tuple(terminal for channel in channels for terminal in channel.terminals)
+            terminals += tuple(Terminal(marking, TerminalRole.COMMON) for marking in group.common)
+        return terminals
 
     @property
     def links(self) -> tuple[Link, ...]:
-        """No links: the card's pins are not joined inside the card."""
+        """No links: the card's terminals are not joined inside the card."""
         return ()

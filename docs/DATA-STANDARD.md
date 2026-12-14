@@ -22,7 +22,7 @@ Status: accepted 2026-12-07 (decision 0001). Runtime needs only the standard lib
   GATE: `tests/test_data_shape.py` fails an `init=False` field in equality, hash or repr. A duplicate under another name is review (F5).
 - **D2.** `None` means "not stated": a field left unfilled, or a lookup for which the system states no element. A known absence is a named enum member; a case with its own meaning is a class (D15). No enum member means "not stated". NOW.
   GATE: `test_data_shape.py` fails a member named `UNKNOWN`, `UNSPECIFIED` or `NOT_STATED`. A second meaning of `None` is review: a test cannot read meaning.
-- **D3.** Two authored facts that must agree (an intent and its realisation) are listed here, and `check` has one issue code for their disagreement. Today: a link's rest state and its pin roles. NOW.
+- **D3.** Two authored facts that must agree (an intent and its realisation) are listed here, and `check` has one issue code for their disagreement. Today: a link's rest state and its terminal roles. NOW.
   GATE: `tests/test_check_e.py` has one fixture per pair and asserts that the pair list equals the codes it maps to.
 
 ## 2. Identity and keys

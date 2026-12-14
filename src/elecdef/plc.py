@@ -8,7 +8,7 @@ from elecdef._contact import Contact
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
-from elecdef.pins import Pin, PinRole
+from elecdef.terminals import Terminal, TerminalRole
 from elecdef.vocab import DiType, OutputKind, Polarity, RtdType, Signal, ThermocoupleType
 
 __all__ = ["AnalogIo", "Channel", "ChannelGroup", "DigitalInput", "DigitalOutput"]
@@ -18,7 +18,7 @@ __all__ = ["AnalogIo", "Channel", "ChannelGroup", "DigitalInput", "DigitalOutput
 class DigitalInput(Block):
     """What a digital input channel accepts: its type, polarity, voltage, thresholds and filter.
 
-    Every field is unfilled by default; the block holds no pin and no connection.
+    Every field is unfilled by default; the block holds no terminal and no connection.
     """
 
     input_type: DiType | None = None
@@ -34,7 +34,7 @@ class DigitalInput(Block):
 class DigitalOutput(Block):
     """What a digital output channel delivers: its stage, polarity and current.
 
-    Every field is unfilled by default; the block holds no pin and no connection.
+    Every field is unfilled by default; the block holds no terminal and no connection.
     """
 
     kind: OutputKind | None = None
@@ -47,7 +47,7 @@ class DigitalOutput(Block):
 class AnalogIo(Block):
     """An analog channel: a voltage or current span, resolution, wires, sensor type and accuracy.
 
-    Every field is unfilled by default; the block holds no pin and no connection.
+    Every field is unfilled by default; the block holds no terminal and no connection.
     """
 
     span: Range | None = figure(Kind.VOLTAGE, Kind.CURRENT)
@@ -60,15 +60,15 @@ class AnalogIo(Block):
 
 @dataclass(frozen=True)
 class Channel(Block):
-    """One channel: its signal, number, electrical block and the pins it is wired on.
+    """One channel: its signal, number, electrical block and the terminals it is wired on.
 
-    A leaf like Device: the pins are stored as given. A group's template carries no number or pins.
+    A leaf like Device: terminals stored as given. A group's template has no number or terminals.
     """
 
     signal: Signal | None = None
     number: int | None = None
     electrical: DigitalInput | DigitalOutput | AnalogIo | Contact | None = None
-    pins: tuple[Pin, ...] = ()
+    terminals: tuple[Terminal, ...] = ()
     symbol: Symbol | None = None
 
 
@@ -76,7 +76,7 @@ class Channel(Block):
 class ChannelGroup(Block):
     """Channels that share a template and a common: one per marking, numbered from `first`.
 
-    `common` holds the markings of the group's common pins; every channel shares one `electrical`.
+    `common` holds markings of the group's common terminals; every channel shares one `electrical`.
     """
 
     template: Channel | None = None
@@ -87,17 +87,21 @@ class ChannelGroup(Block):
     connection: Connection | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a template channel that carries a number or pins."""
+        """Refuse a template channel that carries a number or terminals."""
         super().__post_init__()
-        if self.template is not None and (self.template.number is not None or self.template.pins):
-            message = "a template channel carries no number or pins; the group numbers them"
+        if self.template is not None and (
+            self.template.number is not None or self.template.terminals
+        ):
+            message = "a template channel carries no number or terminals; the group numbers them"
             raise TypeError(message)
 
     def channels(self, first: int = 1) -> tuple[Channel, ...]:
-        """The template copied once per marking, numbered from `first`, on a SIGNAL pin each."""
+        """The template copied per marking, numbered from `first`, on a SIGNAL terminal each."""
         if self.template is None:
             return ()
         return tuple(
-            replace(self.template, number=number, pins=(Pin(marking, PinRole.SIGNAL),))
+            replace(
+                self.template, number=number, terminals=(Terminal(marking, TerminalRole.SIGNAL),)
+            )
             for number, marking in enumerate(self.markings, first)
         )

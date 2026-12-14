@@ -1,4 +1,4 @@
-"""E-side gate for ConductorProduct, Cable, Core and TypeCode (cable pins are proposed rows)."""
+"""E-side gate for ConductorProduct, Cable, Core and TypeCode (proposed cable terminal rows)."""
 
 import dataclasses
 from dataclasses import replace
@@ -8,8 +8,8 @@ import pytest
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
 from elecdef.cable import Cable, Core, CoreColour, TypeCode, core_colour
 from elecdef.conductor import ConductorProduct
-from elecdef.pins import PinRole
 from elecdef.tables import CORE_COLOURS
+from elecdef.terminals import TerminalRole
 from elecdef.vocab import Colour, CoreRole, Scheme, Screen
 
 
@@ -38,7 +38,7 @@ def test_conductor_is_frozen() -> None:
         ConductorProduct().area = U.MM2(1)  # ty: ignore[invalid-assignment] - frozen on purpose
 
 
-# Cable and Core pins are proposed rows (spec section 2 "Proposed"): no source proves them.
+# Cable and Core terminals are proposed rows (spec section 2 "Proposed"): no source proves them.
 def test_core_is_built_and_checked() -> None:
     """A Core holds its fields and refuses a str number and a non-int pair."""
     core = Core(number=3, colour=(Colour.BN,), pair=1, role=CoreRole.CORE)
@@ -60,19 +60,19 @@ def test_type_code_is_built_and_checked() -> None:
         TypeCode(Scheme.VDE, 5)  # ty: ignore[invalid-argument-type] - an int text is refused on purpose
 
 
-def test_core_pins_by_number() -> None:
+def test_core_terminals_by_number() -> None:
     """The marking of a numbered core is its number as text."""
     cable = Cable(cores=tuple(Core(number=i) for i in (1, 2, 3)))
-    assert [(p.marking, p.role) for p in cable.pins] == [
-        (str(i), PinRole.SIGNAL) for i in (1, 2, 3)
+    assert [(p.marking, p.role) for p in cable.terminals] == [
+        (str(i), TerminalRole.SIGNAL) for i in (1, 2, 3)
     ]
     assert cable.links == ()
 
 
-def test_core_pins_by_colour() -> None:
+def test_core_terminals_by_colour() -> None:
     """Without a number the marking is the colour names joined."""
     cable = Cable(cores=(Core(colour=(Colour.BN,)), Core(colour=(Colour.GY, Colour.PK))))
-    assert [p.marking for p in cable.pins] == ["BN", "GYPK"]
+    assert [p.marking for p in cable.terminals] == ["BN", "GYPK"]
 
 
 @pytest.mark.parametrize(
@@ -85,27 +85,27 @@ def test_core_pins_by_colour() -> None:
         (None, False),
     ],
 )
-def test_sh_pin_follows_the_screen(screen: Screen | None, *, has_sh: bool) -> None:
+def test_sh_terminal_follows_the_screen(screen: Screen | None, *, has_sh: bool) -> None:
     """SH is present for a real screen, last, with the role SCREEN; absent for NONE or unset."""
-    pins = Cable(cores=(Core(number=1),), screen=screen).pins
-    assert [p.marking for p in pins] == (["1", "SH"] if has_sh else ["1"])
+    terminals = Cable(cores=(Core(number=1),), screen=screen).terminals
+    assert [p.marking for p in terminals] == (["1", "SH"] if has_sh else ["1"])
     if has_sh:
-        assert pins[-1].role is PinRole.SCREEN
+        assert terminals[-1].role is TerminalRole.SCREEN
 
 
-def test_pins_is_not_a_dataclass_field() -> None:
-    """E10: pins and links are properties, never stored (the probe target)."""
+def test_terminals_is_not_a_dataclass_field() -> None:
+    """E10: terminals and links are properties, never stored (the probe target)."""
     names = {f.name for f in dataclasses.fields(Cable)}
-    assert "pins" not in names
+    assert "terminals" not in names
     assert "links" not in names
-    assert Cable(cores=(Core(number=1),)).pins == Cable(cores=(Core(number=1),)).pins
+    assert Cable(cores=(Core(number=1),)).terminals == Cable(cores=(Core(number=1),)).terminals
 
 
-def test_replace_never_leaves_a_stale_pin() -> None:
-    """Pins are computed on read, so replace on cores or screen moves them."""
+def test_replace_never_leaves_a_stale_terminal() -> None:
+    """Terminals are computed on read, so replace on cores or screen moves them."""
     cable = Cable(cores=(Core(number=1),))
-    assert len(replace(cable, screen=Screen.FOIL).pins) == 2
-    assert len(replace(cable, cores=(Core(number=1), Core(number=2))).pins) == 2
+    assert len(replace(cable, screen=Screen.FOIL).terminals) == 2
+    assert len(replace(cable, cores=(Core(number=1), Core(number=2))).terminals) == 2
 
 
 # fmt: off
@@ -120,10 +120,10 @@ _MARKINGS_44 = (
 
 
 def test_44_colour_table_gives_the_44_markings() -> None:
-    """A 44-core Cable built from CORE_COLOURS pins the 44 markings of SPEC R15, written out."""
+    """A 44-core Cable built from CORE_COLOURS terminals, 44 markings of SPEC R15, written out."""
     assert len(_MARKINGS_44) == 44
     cable = Cable(cores=tuple(Core(colour=c) for c in CORE_COLOURS), screen=Screen.FOIL)
-    assert [p.marking for p in cable.pins] == [*_MARKINGS_44, "SH"]
+    assert [p.marking for p in cable.terminals] == [*_MARKINGS_44, "SH"]
 
 
 @pytest.mark.parametrize(

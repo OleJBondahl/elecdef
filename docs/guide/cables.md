@@ -1,6 +1,6 @@
 # Cables
 
-This page shows `elecdef.conductor` and `elecdef.cable`: a conductor, and a cable whose pins follow its cores and its screen. Cable pins are a proposed row, not proven against a source.
+This page shows `elecdef.conductor` and `elecdef.cable`: a conductor, and a cable whose terminals follow its cores and its screen. Cable terminals are a proposed row, not proven against a source.
 
 ## A conductor
 
@@ -16,11 +16,11 @@ assert ConductorProduct.needs == ("area",)
 
 ## A cable from the 44-colour table
 
-Each core takes its colours from `CORE_COLOURS`; a core with no number is marked by its colour letters, and a screen adds the pin `SH`.
+Each core takes its colours from `CORE_COLOURS`; a core with no number is marked by its colour letters, and a screen adds the terminal `SH`.
 
 ```python
 from elecdef.cable import Cable, Core, TypeCode
-from elecdef.pins import PinRole
+from elecdef.terminals import TerminalRole
 from elecdef.tables import CORE_COLOURS
 from elecdef.vocab import Scheme, Screen
 
@@ -29,15 +29,15 @@ cable = Cable(
     screen=Screen.FOIL,
     type_code=TypeCode(Scheme.OTHER, "44-core control cable"),
 )
-markings = [pin.marking for pin in cable.pins]
+markings = [terminal.marking for terminal in cable.terminals]
 assert markings[:3] == ["WH", "BN", "GN"]
 assert markings[10] == "GYPK"
 assert markings[-2:] == ["RDBK", "SH"]
-assert cable.pins[-1].role is PinRole.SCREEN
+assert cable.terminals[-1].role is TerminalRole.SCREEN
 assert cable.links == ()
 ```
 
-With numbers the markings are the numbers: `Core(number=1)` gives the pin `1`.
+With numbers the markings are the numbers: `Core(number=1)` gives the terminal `1`.
 
 ## A core colour text
 

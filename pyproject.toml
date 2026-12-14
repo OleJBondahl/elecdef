@@ -181,7 +181,7 @@ ignore_names = [
 ]
 
 [tool.family]
-doors = ["elecdef", "elecdef.vocab", "elecdef.connections", "elecdef.pins", "elecdef.supply", "elecdef.plc", "elecdef.tables", "elecdef.terminal_block", "elecdef.fuse", "elecdef.conductor", "elecdef.cable", "elecdef.connector", "elecdef.computer"]
+doors = ["elecdef", "elecdef.vocab", "elecdef.connections", "elecdef.terminals", "elecdef.supply", "elecdef.plc", "elecdef.tables", "elecdef.terminal_block", "elecdef.fuse", "elecdef.conductor", "elecdef.cable", "elecdef.connector", "elecdef.computer"]
 str_allowlist = ["marking", "alternates", "markings", "common", "mpn", "manufacturer", "name", "key", "text", "message", "subject"]
 boundary_names = ["designation", "tag", "svg", "x", "y", "page"]
 numeric_classes = ["Quantity"]

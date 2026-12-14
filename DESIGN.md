@@ -2,7 +2,7 @@
 
 `elecdef` defines what electrical and electronic things are: a coil, a contact, a terminal, a
 connection, a fuse, a power supply, a PLC channel, a conductor, a cable. Each is a block with
-typed, exact, kind-checked values, its pin markings and its internal links. This file is the
+typed, exact, kind-checked values, its terminal markings and its internal links. This file is the
 current truth of the model; `RULES.md` is the rule set every change follows.
 
 ## 1. Purpose
@@ -16,7 +16,7 @@ runs with or without the rest of the family.
 
 ## 1a. Direction
 
-elecdef grows into the formal definition of an electrical system: from the whole system through its units and groups down to devices, pins, conductors, cables, terminals and PCB nets. Any Python library can build on it: one that builds and documents systems, one that calculates or simulates, one that converts to other tools, and one for an engineering speciality.
+elecdef grows into the formal definition of an electrical system: from the whole system through its units and groups down to devices, terminals, conductors, cables and PCB nets. Any Python library can build on it: one that builds and documents systems, one that calculates or simulates, one that converts to other tools, and one for an engineering speciality.
 
 - **One definition.** What exists and how it connects is defined here once. An application reads it and keeps no copy.
 - **A universal shape, built on demand.** The shape covers cabinets, PCBs, harnesses, buildings and grids. A part not yet built raises a clear "not yet supported" error, never a silent gap. A new domain extends the shape without changing what exists.
@@ -33,7 +33,7 @@ elecdef grows into the formal definition of an electrical system: from the whole
 | an application | how a project is laid out, checked and printed | a copy of any fact above |
 
 A fact lives in exactly one library. A block names its symbol by a `Symbol(key, version)` and
-reads nothing from `symdef`. A pin marking (`13`, `A1`, `95`) is an elecdef fact; the string
+reads nothing from `symdef`. A terminal marking (`13`, `A1`, `95`) is an elecdef fact; the string
 `-K1:13` is a refdef fact; which wire lands on it is the application's fact.
 
 ## 3. Core model
@@ -89,10 +89,10 @@ Blocks compose by typed fields, by value: `Relay.coil: Coil`, `Relay.contacts: t
 that has it; equality is by value. `elecdef.connections` ships technology-only leaves (`SCREW`,
 `PUSH_IN`, ...) with ranges unfilled; a parts library derives its vendor leaves from them with
 `dataclasses.replace` and shares those. Family identity of a derived leaf is not tracked. A
-`Connection` belongs to the pins a block owns itself: a block that owns pins directly has one
-`connection` field (a terminal block has one per side in `sides`), and a block whose pins all
+`Connection` belongs to the terminals a block owns itself: a block that owns terminals directly has one
+`connection` field (a terminal block has one per side in `sides`), and a block whose terminals all
 come from its sub-blocks has none. So `Coil`, `Contact`, `SupplyInput`, `ChannelGroup`, `Fuse`,
-`FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply` (its output pins), `Connector` and `Device`
+`FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply` (its output terminals), `Connector` and `Device`
 carry one; `Relay`, `Contactor`, `ContactBlock`, `PlcCard` and `Computer` carry none.
 
 There is one base class, `Block`, for mechanism only: it runs the kind check and normalises a
@@ -100,19 +100,19 @@ bare `Range` given to a `Ranges` field. An application never subclasses a block;
 block whose class is not in the catalogue. A family template and a product are the same class:
 the template holds ranges and gaps, the product holds values.
 
-### 3.4 Pins, markings and links
+### 3.4 Terminals, markings and links
 
-A `Pin` is `(marking, role, side, alternates)`; a `Link` is `(markings, kind, closed_at_rest)`, `markings` a pair, with
-kind `CONDUCTIVE`, `SWITCHED` or `PROTECTIVE`. Markings follow the block: `elecdef.pins` derives
+A `Terminal` is `(marking, role, side, alternates)`; a `Link` is `(markings, kind, closed_at_rest)`, `markings` a pair, with
+kind `CONDUCTIVE`, `SWITCHED` or `PROTECTIVE`. Markings follow the block: `elecdef.terminals` derives
 them by form, index and `Marking` scheme (`AUX` n3-n4, n1-n2, n1-n2-n4; `MAIN` 1/L1-2/T1 ...;
 `OVERLOAD` 95-96, 97-98; `TIMER` n5-n6-n8; `PLAIN` 1-8) with alternates as data. A composite
 numbers its unnumbered sub-blocks on every read: a relay's contacts 1..n, a contactor's main
 poles then its auxiliaries, a contact block from `numbered_from`, a card's channels across its
-groups. A product may give pins outright; a coil or contact stores only those and computes the rest, so `replace` never leaves a stale marking. A composite's `pins` and `links` are computed over its
+groups. A product may give terminals outright; a coil or contact stores only those and computes the rest, so `replace` never leaves a stale marking. A composite's `terminals` and `links` are computed over its
 sub-blocks and stored nowhere else. A marking is a non-empty string of letters, digits and
 `/ + - . '`, so every marking reads back unchanged in a designation string such as `-K1:13`.
 
-`throws(pins, links)` returns a `ContactCircuit(common, throw, closed_at_rest)` for each switched link that joins a `COMMON` pin to a `BREAK` or `MAKE` pin, in marking order; a break throw is closed at rest. `closed_at_rest` of a `ContactCircuit` comes from the pin role, never from the link. `poles(pins, links)` returns a `Pole(line, pins)` for each run of pole links that share a pin: a pole link is a `SWITCHED` or `PROTECTIVE` link, or a link of any kind that joins a `LINE` pin to a `LOAD` pin, so a fuse path and the main path of an overload relay are poles and a changeover is one pole with its common and both throws. A pin is keyed by `(marking, side)`, so a marking repeated on both sides (the N of a 3P+N breaker or a 4P RCD, line side and load side) is two pins; a link names every pin with its marking, so `Link(("N", "N"), ...)` joins both into one pole. `pins` holds every pin of the pole in marking order, a pin on no side first, then side A, then side B. `line` is the pin with the `LINE` role; without one, the marking numbering gives it (a main marking `1/L1` has the odd number on the line side; an auxiliary marking has the lower function digit, the last digit, on the line side); else it is None. A pin no pole link joins is in no pole, a coil pin is in none, and nothing pairs unlinked pins. `check` reports STRAY_REST_STATE for a link that is not `SWITCHED` yet states `closed_at_rest`, and CONFLICTING_REST_STATE for a `SWITCHED` link whose stated `closed_at_rest` contradicts its break or make pin.
+`throws(terminals, links)` returns a `ContactCircuit(common, throw, closed_at_rest)` for each switched link that joins a `COMMON` terminal to a `BREAK` or `MAKE` terminal, in marking order; a break throw is closed at rest. `closed_at_rest` of a `ContactCircuit` comes from the terminal role, never from the link. `poles(terminals, links)` returns a `Pole(line, terminals)` for each run of pole links that share a terminal: a pole link is a `SWITCHED` or `PROTECTIVE` link, or a link of any kind that joins a `LINE` terminal to a `LOAD` terminal, so a fuse path and the main path of an overload relay are poles and a changeover is one pole with its common and both throws. A terminal is keyed by `(marking, side)`, so a marking repeated on both sides (the N of a 3P+N breaker or a 4P RCD, line side and load side) is two terminals; a link names every terminal with its marking, so `Link(("N", "N"), ...)` joins both into one pole. `terminals` holds every terminal of the pole in marking order, a terminal on no side first, then side A, then side B. `line` is the terminal with the `LINE` role; without one, the marking numbering gives it (a main marking `1/L1` has the odd number on the line side; an auxiliary marking has the lower function digit, the last digit, on the line side); else it is None. A terminal no pole link joins is in no pole, a coil terminal is in none, and nothing pairs unlinked terminals. `check` reports STRAY_REST_STATE for a link that is not `SWITCHED` yet states `closed_at_rest`, and CONFLICTING_REST_STATE for a `SWITCHED` link whose stated `closed_at_rest` contradicts its break or make terminal.
 
 ### 3.5 Product
 
@@ -123,8 +123,8 @@ footprint, class letter) and never copies a block value out of it.
 ### 3.6 Issues
 
 `check(block | product) -> tuple[Issue, ...]` reports content problems as values: an end below
-another, a marking that repeats, a marking outside the character set, a link naming no pin, a
-rest state on a link that is not switched, a rest state its pin roles contradict, a
+another, a marking that repeats, a marking outside the character set, a link naming no terminal, a
+rest state on a link that is not switched, a rest state its terminal roles contradict, a
 block kind missing a figure it needs, a class outside the catalogue. An `Issue` is `(code:
 IssueCode, message, subject)`. `IssueCode` has ten members: the eight that `check` reports and the
 two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`). A malformed call (a wrong type, a wrong
@@ -137,7 +137,7 @@ kind, two conditions of one kind in an `At`) raises `TypeError`; content never d
 | `Body` | - | width, height, depth; ip; temperature (rated, storage); mounting |
 | `Connection` | - | technology; conductor area per conductor kind; AWG as stated; conductors per clamp; strip length; torque; screw; pitch; material |
 | `Rating` | - | operational voltage per current kind; insulation and impulse voltage; thermal current; current per current kind and conditions; power loss; frequency; overvoltage category; pollution degree |
-| `SupplyInput` | Connection | what a powered thing draws: voltage and current per conditions; its supply pins |
+| `SupplyInput` | Connection | what a powered thing draws: voltage and current per conditions; its supply terminals |
 | `Contact` | Connection | form (make, break, changeover) and features; switching current per voltage, current kind and utilisation code; limiting voltage per current kind; minimum load; material; life |
 | `Coil` | Connection | kind; voltage per current kind and frequency; pick-up and drop-out as ratio; resistance; power and apparent power per coil state; times; suppression; A1-A2 |
 | `ConductorProduct` | - | material; class; area; insulation; temperature; colour; voltages |
@@ -154,7 +154,7 @@ kind, two conditions of one kind in an `At`) raises `TypeError`; content never d
 | `PlcCard` | SupplyInput, ChannelGroup, Body | form; role; bus; groups; safety levels |
 | `Connector` | Rating, Connection, Body | family; coding; poles; gender; locking |
 | `Computer` | SupplyInput, Connector, Body | supply; power; ports |
-| `Device` | Rating, Connection, Body | pins and links given outright: the typed fallback for a thing with no block yet |
+| `Device` | Rating, Connection, Body | terminals and links given outright: the typed fallback for a thing with no block yet |
 
 Vocabularies ship as enums in `elecdef.vocab`: industry codes are the member names
 (`Utilisation.AC_3`, `FuseClass.gG`, `TripCurve.C`) with short descriptions in our own words.
@@ -170,7 +170,7 @@ Top level (`elecdef.__all__`): `Unit`, `Quantity`, `Range`, `Ranges`, `Role`, `A
 `Contact`, `Coil`, `Relay`, `Contactor`, `ContactBlock`, `Overload`, `TerminalBlock`, `Fuse`,
 `CircuitBreaker`, `PowerSupply`, `PlcCard`, `Device`. Twelve doors, each with its own `__all__` of the
 names not exported at top level: `elecdef.vocab` (`Kind` and every vocabulary enum),
-`elecdef.pins` (`Pin`, `PinRole`, `Side`, `Link`, `LinkKind`, `Marking`, `ContactCircuit`, `Pole` and the marking
+`elecdef.terminals` (`Terminal`, `TerminalRole`, `Side`, `Link`, `LinkKind`, `Marking`, `ContactCircuit`, `Pole` and the marking
 functions, `throws` and `poles`), `elecdef.connections` (`SCREW`, `SPRING_CAGE`, `PUSH_IN`, `TENSION`, `IDC`, `CRIMP`,
 `SOLDER`, `PRESS_IN`, `PLUG_IN`, `BOLT`, `WIRE_WRAP`, `THT`, `SMD`), `elecdef.tables`,
 `elecdef.supply` (`SupplyInput`), `elecdef.fuse` (`FuseHolder`), `elecdef.plc` (`Channel`,

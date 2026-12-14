@@ -8,4 +8,4 @@ Start with values, then ranges, lookup and the vocabularies.
 - [Lookup](lookup.md): `pick`, `Pick`, `Issue`, `IssueCode`.
 - [Vocabularies](vocab.md): `Kind` and the condition enums.
 - [Worked examples](examples.md): a relay, a contactor with an overload relay, a digital input card.
-- [Pins](pins.md): `Pin`, `PinRole`, `Side`, `Link`, `LinkKind`, `Marking`, `contact_pins`, `SupplyInput`.
+- [Terminals](terminals.md): `Terminal`, `TerminalRole`, `Side`, `Link`, `LinkKind`, `Marking`, `contact_terminals`, `SupplyInput`.

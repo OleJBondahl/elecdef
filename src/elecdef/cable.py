@@ -1,4 +1,4 @@
-"""The Cable block with its Core and TypeCode: the cores of a cable and their pins (proposed)."""
+"""The Cable block with its Core and TypeCode: the cores and their terminals (proposed)."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -9,7 +9,7 @@ from elecdef._fields import check_fields
 from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range, Ranges
 from elecdef.conductor import ConductorProduct
-from elecdef.pins import Pin, PinRole
+from elecdef.terminals import Terminal, TerminalRole
 from elecdef.vocab import Armour, Colour, CoreRole, Scheme, Screen, SheathMaterial
 
 __all__ = ["Cable", "Core", "CoreColour", "TypeCode", "core_colour"]
@@ -55,7 +55,7 @@ class TypeCode:
 class Cable(Block):
     """A cable: its conductor, cores, screen, sheath and ratings.
 
-    Pins are computed on read: one per core, plus SH (role SCREEN) when a screen is set.
+    Terminals are computed on read: one per core, plus SH (role SCREEN) when a screen is set.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("cores",)
@@ -77,14 +77,14 @@ class Cable(Block):
     type_code: TypeCode | None = None
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """One pin per core, then SH when the screen is not NONE."""
-        pins = tuple(Pin(core.marking, PinRole.SIGNAL) for core in self.cores)
+    def terminals(self) -> tuple[Terminal, ...]:
+        """One terminal per core, then SH when the screen is not NONE."""
+        terminals = tuple(Terminal(core.marking, TerminalRole.SIGNAL) for core in self.cores)
         if self.screen is not None and self.screen is not Screen.NONE:
-            pins += (Pin(_SCREEN_MARKING, PinRole.SCREEN),)
-        return pins
+            terminals += (Terminal(_SCREEN_MARKING, TerminalRole.SCREEN),)
+        return terminals
 
     @property
     def links(self) -> tuple[()]:
-        """A cable joins no two pins."""
+        """A cable joins no two terminals."""
         return ()

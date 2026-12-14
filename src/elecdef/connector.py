@@ -1,4 +1,4 @@
-"""The Connector block: a plug or socket family, its poles and its numbered pins."""
+"""The Connector block: a plug or socket family, its poles and its numbered terminals."""
 
 from dataclasses import dataclass
 
@@ -7,7 +7,7 @@ from elecdef._body import Body
 from elecdef._connection import Connection
 from elecdef._product import Symbol
 from elecdef._rating import Rating
-from elecdef.pins import Link, Pin, PinRole
+from elecdef.terminals import Link, Terminal, TerminalRole
 from elecdef.vocab import Coding, ConnectorFamily, Gender, Locking
 
 __all__ = ["Connector"]
@@ -17,7 +17,7 @@ __all__ = ["Connector"]
 class Connector(Block):
     """A connector: family, coding, poles, gender, locking and whether it is shielded.
 
-    Pins `1..poles` are computed on every read. Every field is unfilled by default.
+    Terminals `1..poles` are computed on every read. Every field is unfilled by default.
     """
 
     family: ConnectorFamily | None = None
@@ -39,10 +39,12 @@ class Connector(Block):
             raise TypeError(message)
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """Pins `1..poles`, each a signal pin, then `SH` with the role SCREEN when shielded."""
-        pins = tuple(Pin(str(n), PinRole.SIGNAL) for n in range(1, (self.poles or 0) + 1))
-        return (*pins, Pin("SH", PinRole.SCREEN)) if self.shielded else pins
+    def terminals(self) -> tuple[Terminal, ...]:
+        """Terminals `1..poles`, each signal terminal, then `SH` with role SCREEN when shielded."""
+        terminals = tuple(
+            Terminal(str(n), TerminalRole.SIGNAL) for n in range(1, (self.poles or 0) + 1)
+        )
+        return (*terminals, Terminal("SH", TerminalRole.SCREEN)) if self.shielded else terminals
 
     @property
     def links(self) -> tuple[Link, ...]:

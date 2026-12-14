@@ -147,19 +147,19 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
   base class, `Block`, for the kind check only.
   GATE: `tests/test_blocks.py` asserts every block's MRO is `(cls, Block, object)` and that
   `check` reports a subclass defined in the test.
-- **E10.** A composite's `pins` and `links` are computed from its sub-blocks and stored nowhere
+- **E10.** A composite's `terminals` and `links` are computed from its sub-blocks and stored nowhere
   else; a leaf's are stored once.
-  GATE: `tests/test_pins.py` fails a composite with a stored `pins` or `links` field and
+  GATE: `tests/test_terminals.py` fails a composite with a stored `terminals` or `links` field and
   asserts the union equals the concatenation of its sub-blocks'.
-- **E11.** Pin markings, their alternates and marking schemes are data in `elecdef.pins`; a
-  `Coil` or `Contact` stores only the pins its author gives (`own_pins`, may be empty) and
-  computes `pins` on every read from its kind, form and position, and a composite numbers its
+- **E11.** Terminal markings, their alternates and marking schemes are data in `elecdef.terminals`; a
+  `Coil` or `Contact` stores only the terminals its author gives (`own_terminals`, may be empty) and
+  computes `terminals` on every read from its kind, form and position, and a composite numbers its
   unnumbered contacts on every read, so `replace` never leaves a stale marking; a marking is a
   non-empty string of letters, digits and `/ + - . '`.
-  GATE: `tests/test_pins.py` golden-tests every scheme (aux, main, overload, timer, plain) for
+  GATE: `tests/test_terminals.py` golden-tests every scheme (aux, main, overload, timer, plain) for
   each form and index 1-9 and the relay, contactor, contact block, overload and card numbering,
   and asserts `check` reports `BAD_MARKING` for every generated string outside the set.
-- **E12.** A `Connection` belongs to the pins a block owns itself: `Coil`, `Contact`,
+- **E12.** A `Connection` belongs to the terminals a block owns itself: `Coil`, `Contact`,
   `SupplyInput`, `ChannelGroup`, `Fuse`, `FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply`,
   `Connector` and `Device` have one `connection` field, `TerminalBlock` has `sides`, and every
   other block has neither.
@@ -179,7 +179,7 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
   GATE: `tests/test_blocks.py` fails a dataclass field named exactly `supplier`, `price`,
   `footprint`, `class_letter` or `description` anywhere under `src/`.
 - **E16.** `check` reports exactly the content issues the design names: an end below another, a
-  repeated marking, a marking outside the character set, a link naming no pin, a rest state on a link that is not switched, a rest state its pin roles contradict, a figure a block
+  repeated marking, a marking outside the character set, a link naming no terminal, a rest state on a link that is not switched, a rest state its terminal roles contradict, a figure a block
   kind needs and lacks, a class outside the catalogue; `IssueCode` has these eight codes
   (`END_ORDER`, `DUPLICATE_MARKING`, `BAD_MARKING`, `DANGLING_LINK`, `STRAY_REST_STATE`, `CONFLICTING_REST_STATE`,
   `MISSING_FIGURE`, `UNKNOWN_CLASS`) and the two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`), ten in all.
@@ -196,7 +196,7 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
   and comparison dunders on `Quantity` alone.
 - **E19.** Coverage never falls below 95 % per module, and `ty check` passes.
   GATE: `pytest --cov=elecdef --cov-fail-under=95` and `ty check` in CI.
-- **E20.** `poles` keys a pin by `(marking, side)`; a link marking names every pin with it, so a marking on both sides is two pins of one pole, listed in marking order with a pin on no side first, then side A, then side B.
-  GATE: `tests/test_pins.py` asserts that the N pair of a part is one pole and that a part with no repeated marking keeps its poles.
-- **E21.** A link that joins a `LINE` pin to a `LOAD` pin is a pole, whatever its kind, beside every `SWITCHED` and `PROTECTIVE` link; a coil pin is in no pole.
-  GATE: `tests/test_pins.py` asserts that the conductive main links of an overload are its poles, that a conductive link between other roles is none, and that a breaker keeps its poles.
+- **E20.** `poles` keys a terminal by `(marking, side)`; a link marking names every terminal with it, so a marking on both sides is two terminals of one pole, listed in marking order with a terminal on no side first, then side A, then side B.
+  GATE: `tests/test_terminals.py` asserts that the N pair of a part is one pole and that a part with no repeated marking keeps its poles.
+- **E21.** A link that joins a `LINE` terminal to a `LOAD` terminal is a pole, whatever its kind, beside every `SWITCHED` and `PROTECTIVE` link; a coil terminal is in no pole.
+  GATE: `tests/test_terminals.py` asserts that the conductive main links of an overload are its poles, that a conductive link between other roles is none, and that a breaker keeps its poles.

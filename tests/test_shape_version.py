@@ -15,8 +15,8 @@ sys.modules["shape_guard"] = guard
 _spec.loader.exec_module(guard)
 
 ENUM = "from enum import Enum\n\nclass Colour(Enum):\n    RED = 1\n"
-OLD = ENUM + "    BLUE = 2\n\nclass Pin:\n    marking: str\n    side: str\n"
-NEW = ENUM + "\nclass Pin:\n    marking: str\n"
+OLD = ENUM + "    BLUE = 2\n\nclass Terminal:\n    marking: str\n    side: str\n"
+NEW = ENUM + "\nclass Terminal:\n    marking: str\n"
 
 
 def sources(root: Path = family.ROOT) -> list[str]:
@@ -26,7 +26,7 @@ def sources(root: Path = family.ROOT) -> list[str]:
 
 def test_persisted_names_are_classes_fields_and_members():
     assert guard.persisted([OLD]) == {
-        "Colour", "Colour.RED", "Colour.BLUE", "Pin", "Pin.marking", "Pin.side",
+        "Colour", "Colour.RED", "Colour.BLUE", "Terminal", "Terminal.marking", "Terminal.side",
     }  # fmt: skip
 
 
@@ -41,8 +41,8 @@ def test_a_retired_name_that_exists_is_found():
 
 def test_a_removed_name_with_no_row_is_found():
     old, new = guard.persisted([OLD]), guard.persisted([NEW])
-    assert guard.gone(old, new, set()) == ["Colour.BLUE", "Pin.side"]
-    assert guard.gone(old, new, {"Colour.BLUE", "Pin.side"}) == []
+    assert guard.gone(old, new, set()) == ["Colour.BLUE", "Terminal.side"]
+    assert guard.gone(old, new, {"Colour.BLUE", "Terminal.side"}) == []
 
 
 def test_the_guard_passes_on_this_tree():

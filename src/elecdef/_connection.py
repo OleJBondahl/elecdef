@@ -1,4 +1,4 @@
-"""The Connection block: how a conductor or a pin is attached."""
+"""The Connection block: how a conductor or a terminal is attached."""
 
 from dataclasses import dataclass
 

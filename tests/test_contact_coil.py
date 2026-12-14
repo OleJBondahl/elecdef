@@ -1,4 +1,4 @@
-"""Contact and Coil: kind checks, pins computed on every read, and no stale default pins."""
+"""Contact and Coil: kind checks, terminals computed per read, and no stale default terminals."""
 
 from dataclasses import replace
 
@@ -8,14 +8,14 @@ from elecdef import At, Range, Role, pick
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
 from elecdef._coil import Coil
 from elecdef._contact import Contact
-from elecdef.pins import LinkKind, Marking, Pin, PinRole
+from elecdef.terminals import LinkKind, Marking, Terminal, TerminalRole
 from elecdef.vocab import CoilKind, ContactForm, Current, Suppression
 
 CO = Contact(ContactForm.CHANGEOVER)
 
 
 def _markings(block) -> list[str]:
-    return [pin.marking for pin in block.pins]
+    return [terminal.marking for terminal in block.terminals]
 
 
 def test_contact_figures_are_checked_for_kind():
@@ -32,36 +32,36 @@ def test_contact_states_that_it_needs_switching():
     assert Contact.needs == ("switching",)
 
 
-def test_an_unnumbered_contact_has_no_pins_and_no_links():
-    assert CO.pins == ()
+def test_an_unnumbered_contact_has_no_terminals_and_no_links():
+    assert CO.terminals == ()
     assert CO.links == ()
 
 
-def test_a_numbered_contact_computes_its_pins_and_links():
+def test_a_numbered_contact_computes_its_terminals_and_links():
     contact = replace(CO, number=1, scheme=Marking.AUX)
     assert _markings(contact) == ["11", "12", "14"]
     assert [link.markings for link in contact.links] == [("11", "12"), ("11", "14")]
     assert all(link.kind is LinkKind.SWITCHED for link in contact.links)
 
 
-def test_replace_of_form_renumbers_with_no_stale_pins():
+def test_replace_of_form_renumbers_with_no_stale_terminals():
     fresh = Contact(ContactForm.MAKE, number=1, scheme=Marking.AUX)
     changed = replace(CO, number=1, scheme=Marking.AUX, form=ContactForm.MAKE)
     assert _markings(changed) == ["13", "14"]
-    assert changed.pins == fresh.pins
+    assert changed.terminals == fresh.terminals
     assert changed.links == fresh.links
 
 
-def test_a_numbered_contact_writes_nothing_into_own_pins():
+def test_a_numbered_contact_writes_nothing_into_own_terminals():
     contact = replace(CO, number=2, scheme=Marking.AUX)
-    assert contact.pins
-    assert contact.own_pins == ()
+    assert contact.terminals
+    assert contact.own_terminals == ()
 
 
-def test_own_pins_win_and_leave_no_links():
-    given = (Pin("X1", PinRole.MAKE), Pin("X2", PinRole.MAKE))
-    contact = Contact(ContactForm.MAKE, number=1, scheme=Marking.AUX, own_pins=given)
-    assert contact.pins == given
+def test_own_terminals_win_and_leave_no_links():
+    given = (Terminal("X1", TerminalRole.MAKE), Terminal("X2", TerminalRole.MAKE))
+    contact = Contact(ContactForm.MAKE, number=1, scheme=Marking.AUX, own_terminals=given)
+    assert contact.terminals == given
     assert contact.links == ()
 
 
@@ -97,29 +97,32 @@ def test_coil_states_that_it_needs_voltage():
 def test_a_coil_has_a1_a2_and_no_links():
     coil = Coil(CoilKind.AC)
     assert _markings(coil) == ["A1", "A2"]
-    assert [pin.role for pin in coil.pins] == [PinRole.COIL, PinRole.COIL]
+    assert [terminal.role for terminal in coil.terminals] == [TerminalRole.COIL, TerminalRole.COIL]
     assert coil.links == ()
 
 
-def test_replace_of_kind_and_suppression_leaves_no_stale_default_pins():
+def test_replace_of_kind_and_suppression_leaves_no_stale_default_terminals():
     coil = Coil(CoilKind.AC)
     polar = replace(coil, kind=CoilKind.DC, suppression=Suppression.DIODE)
-    assert [pin.role for pin in polar.pins] == [PinRole.PLUS, PinRole.MINUS]
+    assert [terminal.role for terminal in polar.terminals] == [
+        TerminalRole.PLUS,
+        TerminalRole.MINUS,
+    ]
     back = replace(polar, kind=CoilKind.AC)
-    assert [pin.role for pin in back.pins] == [PinRole.COIL, PinRole.COIL]
-    assert [pin.role for pin in replace(polar, suppression=Suppression.RC).pins] == [
-        PinRole.COIL,
-        PinRole.COIL,
+    assert [terminal.role for terminal in back.terminals] == [TerminalRole.COIL, TerminalRole.COIL]
+    assert [terminal.role for terminal in replace(polar, suppression=Suppression.RC).terminals] == [
+        TerminalRole.COIL,
+        TerminalRole.COIL,
     ]
 
 
-def test_the_coil_default_is_not_stored_in_own_pins():
-    assert Coil(CoilKind.DC, suppression=Suppression.DIODE).own_pins == ()
+def test_the_coil_default_is_not_stored_in_own_terminals():
+    assert Coil(CoilKind.DC, suppression=Suppression.DIODE).own_terminals == ()
 
 
-def test_coil_own_pins_win():
-    given = (Pin("1", PinRole.COIL), Pin("2", PinRole.COIL))
-    assert Coil(CoilKind.DC, suppression=Suppression.DIODE, own_pins=given).pins == given
+def test_coil_own_terminals_win():
+    given = (Terminal("1", TerminalRole.COIL), Terminal("2", TerminalRole.COIL))
+    assert Coil(CoilKind.DC, suppression=Suppression.DIODE, own_terminals=given).terminals == given
 
 
 def test_contact_voltage_is_picked_per_current_kind():

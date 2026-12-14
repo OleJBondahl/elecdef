@@ -1,10 +1,12 @@
-"""Two pins of one marking and no side report DUPLICATE_MARKING."""
+"""Two terminals of one marking and no side report DUPLICATE_MARKING."""
 
 from elecdef import Device, check
-from elecdef.pins import Pin, PinRole
+from elecdef.terminals import Terminal, TerminalRole
 
 VIA = "check"
 
 
 def issues():
-    return check(Device(pins=(Pin("1", PinRole.SIGNAL), Pin("1", PinRole.SIGNAL))))
+    return check(
+        Device(terminals=(Terminal("1", TerminalRole.SIGNAL), Terminal("1", TerminalRole.SIGNAL)))
+    )

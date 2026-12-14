@@ -1,4 +1,4 @@
-"""The PowerSupply block: a composite whose pins are its input, its outputs and its OK contact."""
+"""The PowerSupply block: a composite whose terminals are its input, outputs and OK contact."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -11,8 +11,8 @@ from elecdef._numbering import _joined, _numbered
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
-from elecdef.pins import Link, Marking, Pin, PinRole
 from elecdef.supply import SupplyInput
+from elecdef.terminals import Link, Marking, Terminal, TerminalRole
 from elecdef.vocab import CircuitClass, OverloadBehaviour, PsuKind
 
 __all__ = ["PowerSupply"]
@@ -20,7 +20,7 @@ __all__ = ["PowerSupply"]
 
 @dataclass(frozen=True)
 class PowerSupply(Block):
-    """A power supply: input, output figures and OK contact; the pins are read on every access.
+    """A power supply: input, output figures and OK contact; the terminals are read on every access.
 
     Outputs: the first PLUS, the second MINUS, a further one PLUS; the OK contact is AUX 1.
     """
@@ -44,19 +44,19 @@ class PowerSupply(Block):
     body: Body | None = None
     symbol: Symbol | None = None
 
-    def _joined(self) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-        """The pins and links with the OK contact numbered AUX 1 when it has no pins of its own."""
+    def _joined(self) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+        """Terminals and links; the OK contact is AUX 1 when it has no terminals of its own."""
         outputs = tuple(
-            Pin(marking, PinRole.MINUS if index == 1 else PinRole.PLUS)
+            Terminal(marking, TerminalRole.MINUS if index == 1 else TerminalRole.PLUS)
             for index, marking in enumerate(self.markings)
         )
         contacts = _numbered((self.ok_contact,), Marking.AUX) if self.ok_contact else ()
-        pins, links = _joined(None, contacts)
-        return (self.input.pins if self.input else ()) + outputs + pins, links
+        terminals, links = _joined(None, contacts)
+        return (self.input.terminals if self.input else ()) + outputs + terminals, links
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The input pins, the output pins, then the OK contact pins."""
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The input terminals, the output terminals, then the OK contact terminals."""
         return self._joined()[0]
 
     @property

@@ -1,4 +1,4 @@
-"""The Device block: pins and links given outright, the typed fallback for a thing with no block."""
+"""The Device block: terminals and links given outright; the fallback for a thing with no block."""
 
 from dataclasses import dataclass
 
@@ -7,19 +7,19 @@ from elecdef._body import Body
 from elecdef._connection import Connection
 from elecdef._product import Symbol
 from elecdef._rating import Rating
-from elecdef.pins import Link, Pin
+from elecdef.terminals import Link, Terminal
 
 __all__ = ["Device"]
 
 
 @dataclass(frozen=True)
 class Device(Block):
-    """A thing with no block of its own yet: its pins and links are stored as given.
+    """A thing with no block of its own yet: its terminals and links are stored as given.
 
     Every field is unfilled by default.
     """
 
-    pins: tuple[Pin, ...] = ()
+    terminals: tuple[Terminal, ...] = ()
     links: tuple[Link, ...] = ()
     rating: Rating | None = None
     connection: Connection | None = None

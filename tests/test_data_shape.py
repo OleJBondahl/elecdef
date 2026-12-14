@@ -57,7 +57,7 @@ D27_POSITIONAL = frozenset(
         "Link",
         "Overload",
         "Pick",
-        "Pin",
+        "Terminal",
         "PlcCard",
         "Pole",
         "Port",
@@ -81,19 +81,19 @@ D9_TABLE: dict[str, str] = {
     "Body.temperature": SET,
     "Cable.cores": ORDERED,
     "Cable.temperature": SET,
-    "Channel.pins": ORDERED,
+    "Channel.terminals": ORDERED,
     "ChannelGroup.common": SET,
     "ChannelGroup.markings": ORDERED,
     "CircuitBreaker.aux": ORDERED,
     "Coil.apparent_power": SET,
-    "Coil.own_pins": ORDERED,
+    "Coil.own_terminals": ORDERED,
     "Coil.power": SET,
     "Coil.voltage": SET,
     "Computer.ports": ORDERED,
     "ConductorProduct.colour": ORDERED,
     "Connection.conductor": SET,
     "Connection.conductor_awg": SET,
-    "Contact.own_pins": ORDERED,
+    "Contact.own_terminals": ORDERED,
     "Contact.switching": SET,
     "Contact.voltage": SET,
     "ContactBlock.contacts": ORDERED,
@@ -102,7 +102,7 @@ D9_TABLE: dict[str, str] = {
     "Core.colour": ORDERED,
     "CoreColour.colours": ORDERED,
     "Device.links": SET,
-    "Device.pins": ORDERED,
+    "Device.terminals": ORDERED,
     "DigitalInput.current": SET,
     "DigitalInput.voltage": SET,
     "DigitalOutput.current": SET,
@@ -110,9 +110,9 @@ D9_TABLE: dict[str, str] = {
     "Fuse.voltage": SET,
     "Link.markings": ORDERED,
     "Overload.aux": ORDERED,
-    "Pin.alternates": SET,
+    "Terminal.alternates": SET,
     "PlcCard.groups": ORDERED,
-    "Pole.pins": ORDERED,
+    "Pole.terminals": ORDERED,
     "PowerSupply.efficiency": SET,
     "PowerSupply.markings": ORDERED,
     "PowerSupply.output_current": SET,
@@ -120,7 +120,7 @@ D9_TABLE: dict[str, str] = {
     "Rating.voltage": SET,
     "Relay.contacts": ORDERED,
     "SupplyInput.current": SET,
-    "SupplyInput.pins": ORDERED,
+    "SupplyInput.terminals": ORDERED,
     "SupplyInput.voltage": SET,
     "TerminalBlock.levels": ORDERED,
     "TerminalBlock.sides": ORDERED,
@@ -147,7 +147,7 @@ D9_SET_BREACHES = frozenset(
         "DigitalOutput.current",
         "Fuse.breaking_capacity",
         "Fuse.voltage",
-        "Pin.alternates",
+        "Terminal.alternates",
         "PowerSupply.efficiency",
         "PowerSupply.output_current",
         "Rating.current",
@@ -171,7 +171,7 @@ D40_REASONS: dict[str, str] = {
     "Fuse.indicator": "False: not claimed; becomes bool | None under D40",
     "FuseHolder.disconnect": "False: not claimed; becomes bool | None under D40",
     "FuseHolder.indicator": "False: not claimed; becomes bool | None under D40",
-    "SupplyInput.pins": "the plus and minus pins of a DC input; becomes () under D40",
+    "SupplyInput.terminals": "the plus and minus terminals of a DC input; becomes () under D40",
 }
 
 
@@ -302,7 +302,7 @@ def test_d17_no_enum_value_is_read():
 
 
 def test_d17_can_fail(tmp_path):
-    text = "def f(pin):\n    return pin.side.value\n"
+    text = "def f(terminal):\n    return terminal.side.value\n"
     assert shape.enum_value_reads(_src(tmp_path, text)) == {"src/elecdef/x.py:f"}
 
 

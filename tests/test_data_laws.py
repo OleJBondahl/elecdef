@@ -35,7 +35,16 @@ from elecdef import (
 )
 from elecdef._quantity import Kind
 from elecdef.cable import TypeCode, core_colour
-from elecdef.pins import Link, Marking, Pin, contact_pins, pair_poles, pin_side, poles, throws
+from elecdef.terminals import (
+    Link,
+    Marking,
+    Terminal,
+    contact_terminals,
+    pair_poles,
+    poles,
+    terminal_side,
+    throws,
+)
 from elecdef.vocab import ConductorMark, ContactFeature, ContactForm
 
 CLASSES = dataclasses_of_surface()
@@ -51,7 +60,7 @@ BREACHES_D18: frozenset[str] = frozenset(
     {
         "ConductorMark.of",
         "core_colour",
-        "pin_side",
+        "terminal_side",
     }
 )
 # Appendix B gap: D19, a surface function raises beyond TypeError and ValueError.
@@ -88,7 +97,7 @@ BREACHES_D34: frozenset[str] = frozenset(
         "Link",
         "Overload",
         "Pick",
-        "Pin",
+        "Terminal",
         "PlcCard",
         "Pole",
         "Port",
@@ -111,8 +120,8 @@ BREACHES_D37: frozenset[str] = frozenset(
         "Issue.subject",
         "Level.marking",
         "Link.markings",
-        "Pin.alternates",
-        "Pin.marking",
+        "Terminal.alternates",
+        "Terminal.marking",
         "PowerSupply.markings",
         "Product.manufacturer",
         "Product.mpn",
@@ -225,7 +234,7 @@ PARSERS: dict[str, Callable[[str], object]] = {
     "Quantity.parse": Quantity.parse,
     "core_colour": core_colour,
     "ConductorMark.of": ConductorMark.of,
-    "pin_side": pin_side,
+    "terminal_side": terminal_side,
 }
 
 
@@ -527,7 +536,7 @@ def _ops_found() -> set[str]:
     found: set[str] = set()
     _quantity_ops(found)
     _range_ops(found)
-    _pin_ops(found)
+    _terminal_ops(found)
     _method_ops(found)
     return found
 
@@ -561,22 +570,26 @@ def _range_ops(found: set[str]) -> None:
     law()
 
 
-def _pin_ops(found: set[str]) -> None:
-    pins = st.lists(GENERATORS[Pin], max_size=3).map(tuple)
+def _terminal_ops(found: set[str]) -> None:
+    terminals = st.lists(GENERATORS[Terminal], max_size=3).map(tuple)
     links = st.lists(GENERATORS[Link], max_size=3).map(tuple)
 
-    @given(pins, links, st.text())
-    def law(pin_row: tuple, link_row: tuple, text: str) -> None:
-        _guard(found, "poles", lambda: poles(pin_row, link_row))
-        _guard(found, "pair_poles", lambda: pair_poles(pin_row, link_row))
-        _guard(found, "throws", lambda: throws(pin_row, link_row))
-        _guard(found, "pin_side", lambda: pin_side(text))
+    @given(terminals, links, st.text())
+    def law(terminal_row: tuple, link_row: tuple, text: str) -> None:
+        _guard(found, "poles", lambda: poles(terminal_row, link_row))
+        _guard(found, "pair_poles", lambda: pair_poles(terminal_row, link_row))
+        _guard(found, "throws", lambda: throws(terminal_row, link_row))
+        _guard(found, "terminal_side", lambda: terminal_side(text))
 
     law()
     for form in ContactForm:
         for scheme in Marking:
             for n in (0, 1, 9, 10):
-                _guard(found, "contact_pins", functools.partial(contact_pins, form, n, scheme))
+                _guard(
+                    found,
+                    "contact_terminals",
+                    functools.partial(contact_terminals, form, n, scheme),
+                )
 
 
 def test_d19_surface_functions_are_total() -> None:

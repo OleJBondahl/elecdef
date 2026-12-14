@@ -1,4 +1,4 @@
-"""The CircuitBreaker block: pole pins as a fuse holder has them, then auxiliaries numbered AUX."""
+"""The CircuitBreaker block: pole terminals as a fuse holder has them, then auxiliaries (AUX)."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -12,8 +12,8 @@ from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range
 from elecdef._rating import Rating
-from elecdef.fuse import pole_pins
-from elecdef.pins import Link, Marking, Pin
+from elecdef.fuse import pole_terminals
+from elecdef.terminals import Link, Marking, Terminal
 from elecdef.vocab import TripCurve
 
 __all__ = ["CircuitBreaker"]
@@ -21,9 +21,9 @@ __all__ = ["CircuitBreaker"]
 
 @dataclass(frozen=True)
 class CircuitBreaker(Block):
-    """A circuit breaker: current, trip curve and breaking capacities, pole pins, auxiliaries.
+    """A circuit breaker: current, trip curve and breaking capacities, pole terminals, auxiliaries.
 
-    Pins and links are computed on every read, so `replace(breaker, poles=1)` leaves none stale.
+    Terminals and links are computed per read, so `replace(breaker, poles=1)` leaves none stale.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("current", "curve")
@@ -41,19 +41,19 @@ class CircuitBreaker(Block):
     symbol: Symbol | None = None
 
     def __post_init__(self) -> None:
-        """Check the figures, then read the pins once so a bad pole count fails here."""
+        """Check the figures, then read the terminals once so a bad pole count fails here."""
         super().__post_init__()
-        _ = self.pins
+        _ = self.terminals
 
-    def _joined(self) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
-        """The pole pins and links, then those of the auxiliaries."""
-        pole_p, pole_l = pole_pins(self.poles)
-        pins, links = _joined(None, _numbered(self.aux, Marking.AUX))
-        return pole_p + pins, pole_l + links
+    def _joined(self) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
+        """The pole terminals and links, then those of the auxiliaries."""
+        pole_p, pole_l = pole_terminals(self.poles)
+        terminals, links = _joined(None, _numbered(self.aux, Marking.AUX))
+        return pole_p + terminals, pole_l + links
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The pole pins, then the pins of each auxiliary contact."""
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The pole terminals, then the terminals of each auxiliary contact."""
         return self._joined()[0]
 
     @property

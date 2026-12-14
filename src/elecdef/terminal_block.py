@@ -1,4 +1,4 @@
-"""The TerminalBlock block and its Level: a terminal's levels and the pins they give."""
+"""The TerminalBlock block and its Level: a terminal's levels and the terminals they give."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -11,16 +11,16 @@ from elecdef._product import Symbol
 from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range
 from elecdef._rating import Rating
-from elecdef.pins import Link, LinkKind, Pin, PinRole, Side
+from elecdef.terminals import Link, LinkKind, Side, Terminal, TerminalRole
 from elecdef.vocab import LevelKind, MountingRail, Potential
 
 __all__ = ["Level"]
 
 _TWO_SIDED = (LevelKind.FUSE, LevelKind.DISCONNECT)
 _ROLE = {
-    Potential.PE: PinRole.PE,
-    Potential.PEN: PinRole.PE,
-    Potential.SIGNAL: PinRole.SIGNAL,
+    Potential.PE: TerminalRole.PE,
+    Potential.PEN: TerminalRole.PE,
+    Potential.SIGNAL: TerminalRole.SIGNAL,
 }
 
 
@@ -37,12 +37,12 @@ class Level:
         check_fields(self)
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """One pin, or for a fuse or disconnect level the pin on side A and `marking'` on B."""
-        role = _ROLE.get(self.potential, PinRole.SUPPLY)
+    def terminals(self) -> tuple[Terminal, ...]:
+        """One terminal, or for a fuse or disconnect level side A terminal and `marking'` on B."""
+        role = _ROLE.get(self.potential, TerminalRole.SUPPLY)
         if self.kind not in _TWO_SIDED:
-            return (Pin(self.marking, role),)
-        return (Pin(self.marking, role, Side.A), Pin(f"{self.marking}'", role, Side.B))
+            return (Terminal(self.marking, role),)
+        return (Terminal(self.marking, role, Side.A), Terminal(f"{self.marking}'", role, Side.B))
 
     @property
     def links(self) -> tuple[Link, ...]:
@@ -59,7 +59,7 @@ class Level:
 class TerminalBlock(Block):
     """A terminal block: its levels, the connection on each side and its mounting.
 
-    Pins are computed from the levels on every read.
+    Terminals are computed from the levels on every read.
     """
 
     needs: ClassVar[tuple[str, ...]] = ("levels",)
@@ -76,9 +76,9 @@ class TerminalBlock(Block):
     symbol: Symbol | None = None
 
     @property
-    def pins(self) -> tuple[Pin, ...]:
-        """The pins of every level, in level order."""
-        return tuple(pin for level in self.levels for pin in level.pins)
+    def terminals(self) -> tuple[Terminal, ...]:
+        """The terminals of every level, in level order."""
+        return tuple(terminal for level in self.levels for terminal in level.terminals)
 
     @property
     def links(self) -> tuple[Link, ...]:
