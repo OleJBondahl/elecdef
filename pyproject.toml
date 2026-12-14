@@ -180,10 +180,12 @@ ignore_names = [
     "mpn", "manufacturer",
     # 0.8.0: public names that only downstream code and the tests use
     "A2S", "KA2S", "parse", "i2t", "L1", "L2", "L3", "of",
+    # system layer: enum members and the refusal `reserved`, which only the tests and a later reader reach
+    "CIRCUIT_GROUP", "GROUP", "UNIT", "SYSTEM", "BUSBAR", "TRACE", "reserved",
 ]
 
 [tool.family]
-doors = ["elecdef", "elecdef.vocab", "elecdef.connections", "elecdef.terminals", "elecdef.supply", "elecdef.plc", "elecdef.tables", "elecdef.terminal_block", "elecdef.fuse", "elecdef.conductor", "elecdef.cable", "elecdef.connector", "elecdef.computer"]
+doors = ["elecdef", "elecdef.vocab", "elecdef.connections", "elecdef.terminals", "elecdef.supply", "elecdef.plc", "elecdef.tables", "elecdef.terminal_block", "elecdef.fuse", "elecdef.conductor", "elecdef.cable", "elecdef.connector", "elecdef.computer", "elecdef.system"]
 str_allowlist = ["marking", "alternates", "markings", "common", "mpn", "manufacturer", "name", "key", "text", "message", "subject", "label", "segments"]
 boundary_names = ["tag", "svg", "x", "y", "page"]
 imports = ["refdef"]

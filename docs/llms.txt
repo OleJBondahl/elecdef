@@ -132,6 +132,14 @@ elecdef.fuse.FuseHolder: a fuse holder: terminals 2p-1 and 2p per pole, each pol
 elecdef.connector.Connector: a connector: family, coding, poles, gender, locking and whether it is shielded.
 elecdef.computer.Computer: a computer: the supply it draws, its power and its data ports.
 elecdef.computer.Port: a data port: its kind, how many there are and the connector it takes, if stated.
+elecdef.system.Key: the place of an element in the structure: one or more text segments, outermost first.
+elecdef.system.OccurrenceRef: a reference that names an occurrence by its key.
+elecdef.system.NodeRef: a reference that names a node by its key.
+elecdef.system.RailRef: a reference that names a supply rail by its key.
+elecdef.system.AspectRef: a reference that names an aspect node by its key.
+elecdef.system.ContainerRole: the structural level a container stands for: circuit group, group, unit or system.
+elecdef.system.ConductorType: what construction of conductor a conductor is: wire, core, busbar, trace or bridge.
+elecdef.system.NotSupported: the TypeError that refuses a reserved concept, naming it.
 elecdef.conductor.ConductorProduct: one conductor: material, class, cross-section, gauge, insulation, temperature and colour.
 elecdef.cable.Cable: a cable: conductor, cores, screen, sheath and ratings; its terminals are one per core plus SH.
 elecdef.cable.Core: one core of a cable: number, colour, pair, role and own conductor.

@@ -12,13 +12,17 @@ DOOR = '''
 import dataclasses
 import enum
 
-__all__ = ["Colour", "Box", "build", "LIMIT"]
+__all__ = ["Colour", "Box", "Refusal", "build", "LIMIT"]
 
 
 class Colour(enum.Enum):
     """Two colours."""
 
     RED = 1
+
+
+class Refusal(TypeError):
+    """A refusal."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -47,6 +51,7 @@ def test_render_prints_each_kind_of_name(tmp_path, monkeypatch):
     text = api.render(("standin_door",))
     assert text.startswith("## standin_door\nclass Box(width: 'int' = 1) -> 'None'")
     assert "class Colour\n    Two colours." in text
+    assert "class Refusal\n    A refusal." in text
     assert "build(box: 'Box', *, deep: 'bool' = False) -> 'int'" in text
     assert text.index("class Colour") < text.index("LIMIT: int\n") < text.index("build(")
     assert "    With a second paragraph." in text

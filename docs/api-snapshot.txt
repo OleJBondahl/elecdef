@@ -592,3 +592,28 @@ class Computer(supply: 'SupplyInput | None' = None, power: 'Range | None' = None
 
 class Port(kind: 'PortKind', count: 'int' = 1, connector: 'Connector | None' = None) -> 'None'
     A data port: its kind, how many there are and the connector it takes, if stated.
+
+## elecdef.system
+class AspectRef(key: 'Key') -> 'None'
+    A reference to an aspect node.
+
+class ConductorType
+    What construction of conductor a conductor is.
+
+class ContainerRole
+    The structural level a container stands for.
+
+class Key(segments: 'tuple[str, ...]') -> 'None'
+    An element's place in the structure: one or more text segments, outermost first.
+
+class NodeRef(key: 'Key') -> 'None'
+    A reference to a node.
+
+class NotSupported
+    A concept the library reserves but does not build; its message is the concept's name.
+
+class OccurrenceRef(key: 'Key') -> 'None'
+    A reference to an occurrence.
+
+class RailRef(key: 'Key') -> 'None'
+    A reference to a supply rail.

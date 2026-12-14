@@ -26,7 +26,7 @@ D17_VALUE_READS = frozenset({"src/elecdef/_poles.py:_order", "src/elecdef/_range
 D18_RAISES = frozenset[str]()
 # D32: an ANN401 noqa under src.
 D32_NOQA = frozenset({"src/elecdef/_block.py:13"})
-# D27: classes with a positional init field; no class has a Key, so none may.
+# D27: classes with a positional init field; only an identifying `key` or `segments` may be one.
 D27_POSITIONAL = frozenset(
     {
         "AnalogIo",
@@ -100,6 +100,7 @@ D9_TABLE: dict[str, str] = {
     "Contactor.aux": ORDERED,
     "Contactor.main": ORDERED,
     "Core.colour": ORDERED,
+    "Key.segments": ORDERED,
     "CoreColour.colours": ORDERED,
     "Device.links": SET,
     "Device.terminals": ORDERED,
@@ -187,6 +188,22 @@ class PlantedPositional:
 
     first: int
     second: int = 0
+
+
+@dataclass(frozen=True)
+class PlantedKeyed:
+    """A planted D27 breach: the key and a second positional field."""
+
+    key: int
+    second: int = 0
+
+
+@dataclass(frozen=True)
+class PlantedKeyedAlone:
+    """A keyed class whose identifying field alone is positional: allowed."""
+
+    key: int
+    rest: int = field(default=0, kw_only=True)
 
 
 @dataclass(frozen=True)
@@ -330,6 +347,8 @@ def test_d27_no_positional_field_without_a_key():
 
 def test_d27_can_fail():
     assert shape.positional_classes([PlantedPositional]) == {"PlantedPositional"}
+    assert shape.positional_classes([PlantedKeyed]) == {"PlantedKeyed"}
+    assert shape.positional_classes([PlantedKeyedAlone]) == set()
 
 
 def test_d32_no_ann401_noqa():

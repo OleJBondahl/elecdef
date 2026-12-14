@@ -20,6 +20,7 @@ DOORS: tuple[str, ...] = (
     "elecdef.cable",
     "elecdef.connector",
     "elecdef.computer",
+    "elecdef.system",
 )
 
 
@@ -30,7 +31,7 @@ def _signature(obj: object) -> str:
 
 def _head(name: str, obj: object) -> str:
     """The first line of a name's entry."""
-    if isinstance(obj, type) and issubclass(obj, enum.Enum):
+    if isinstance(obj, type) and issubclass(obj, enum.Enum | BaseException):
         return f"class {name}"
     if isinstance(obj, type) and dataclasses.is_dataclass(obj):
         return f"class {name}{_signature(obj)}"

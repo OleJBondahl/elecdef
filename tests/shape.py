@@ -243,12 +243,15 @@ def init_false_breaches(classes: list[Dataclass] | None = None) -> set[str]:
     }
 
 
+_IDENTIFYING = ([], ["key"], ["segments"])
+
+
 def positional_classes(classes: list[Dataclass] | None = None) -> set[str]:
-    """Names of the classes with a positional init field."""
+    """Names of the classes with a positional init field other than one `key` or `segments`."""
     return {
         c.__name__
         for c in classes or dataclasses_of_surface()
-        if any(f.init and not f.kw_only for f in dataclasses.fields(c))
+        if [f.name for f in dataclasses.fields(c) if f.init and not f.kw_only] not in _IDENTIFYING
     }
 
 

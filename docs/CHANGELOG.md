@@ -5,6 +5,7 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- New door `elecdef.system`: `Key`, the references `OccurrenceRef`, `NodeRef`, `RailRef` and `AspectRef`, the enums `ContainerRole` and `ConductorType`, and `NotSupported`, the `TypeError` that refuses a reserved concept. The surface printer lists an exception as a class.
 - elecdef depends on refdef 0.4.0, exact pin (family rule F1 is one-way: a library lists the family library it imports); `label` and `segments` join the `str` field allowlist.
 - `Terminal.alternates` is a set: stored in sorted order, so two orders of the same markings are one value; a repeated marking is a `TypeError`.
 - A connection point is a terminal everywhere: the `elecdef.pins` door is now `elecdef.terminals`; `Pin` is now `Terminal`, `PinRole` is `TerminalRole`; the fields and keywords `pins`, `own_pins` are `terminals`, `own_terminals`; `contact_pins` is `contact_terminals` and `pin_side` is `terminal_side`.

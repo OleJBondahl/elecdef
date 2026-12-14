@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from hypothesis.strategies import SearchStrategy
 
 from elecdef import At, Block, Quantity, Range, Role, Unit
+from elecdef.system import Key
 
 settings.register_profile(
     "data-laws",
@@ -32,6 +33,7 @@ _DECIMALS = st.decimals(
 )
 _TEXT = st.text(alphabet="abcXYZ0123/+-." + chr(0xE9), max_size=5)
 _INTS = st.integers(min_value=0, max_value=12)
+_SEGMENT = st.text(alphabet="abcXYZ0123/+-." + chr(0xE9), min_size=1, max_size=5)
 _UNION = (typing.Union, types.UnionType)
 _ENDS = ("min", "nom", "typ", "max")
 
@@ -149,6 +151,7 @@ def _hand() -> dict[type, SearchStrategy[object]]:
         Range: range_of(),
         At: _conditions(),
         Block: st.just(Block()),
+        Key: st.lists(_SEGMENT, min_size=1, max_size=2).map(tuple).map(Key),
     }
 
 
