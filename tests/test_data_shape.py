@@ -126,7 +126,7 @@ D9_TABLE: dict[str, str] = {
     "TerminalBlock.sides": ORDERED,
 }
 # D9: SET fields that are canonicalised at construction today.
-D9_CANONICAL = frozenset({"At.items"})
+D9_CANONICAL = frozenset({"At.items", "Terminal.alternates"})
 # D9: SET fields not put in canonical order at construction (G-row: canonical order).
 D9_SET_BREACHES = frozenset(
     {
@@ -147,7 +147,6 @@ D9_SET_BREACHES = frozenset(
         "DigitalOutput.current",
         "Fuse.breaking_capacity",
         "Fuse.voltage",
-        "Terminal.alternates",
         "PowerSupply.efficiency",
         "PowerSupply.output_current",
         "Rating.current",

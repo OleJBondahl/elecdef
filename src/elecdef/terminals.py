@@ -71,7 +71,10 @@ class Marking(Enum):
 
 @dataclass(frozen=True)
 class Terminal:
-    """One terminal: its marking, its role, its side and the alternate markings it may carry."""
+    """One terminal: its marking, role, side and the alternate markings it may carry.
+
+    The alternates are a set: stored in sorted order, so two orders are one terminal.
+    """
 
     marking: str
     role: TerminalRole
@@ -79,8 +82,12 @@ class Terminal:
     alternates: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        """Refuse a field of the wrong type."""
+        """Refuse a field of the wrong type or a repeated alternate; sort the alternates."""
         check_fields(self)
+        if len(set(self.alternates)) != len(self.alternates):
+            message = "alternates holds a marking twice"
+            raise TypeError(message)
+        object.__setattr__(self, "alternates", tuple(sorted(self.alternates)))
 
 
 @dataclass(frozen=True)

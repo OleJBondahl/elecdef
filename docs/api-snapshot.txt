@@ -389,7 +389,9 @@ class Side
     Which side of a part a terminal is on.
 
 class Terminal(marking: 'str', role: 'TerminalRole', side: 'Side | None' = None, alternates: 'tuple[str, ...]' = ()) -> 'None'
-    One terminal: its marking, its role, its side and the alternate markings it may carry.
+    One terminal: its marking, role, side and the alternate markings it may carry.
+
+    The alternates are a set: stored in sorted order, so two orders are one terminal.
 
 class TerminalRole
     What a terminal does in its part.

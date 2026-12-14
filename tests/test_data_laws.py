@@ -264,7 +264,7 @@ def _text_fields(cls: type) -> list[tuple[str, bool]]:
 def _nfc_differs(cls: type, name: str, *, many: bool) -> bool:
     texts = []
     for text in (_DECOMPOSED, _COMPOSED):
-        kwargs = _kwargs(cls, _base(cls)) | {name: (text, text) if many else text}
+        kwargs = _kwargs(cls, _base(cls)) | {name: (text, "z") if many else text}
         texts.append(_build(cls, kwargs))
     return texts[0] != texts[1]
 

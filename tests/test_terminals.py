@@ -182,6 +182,27 @@ def test_terminal_defaults() -> None:
     assert terminal.alternates == ()
 
 
+def test_alternates_are_a_set_in_canonical_order() -> None:
+    """Two orders of the same alternates are one terminal: equal, equal hash; a repeat fails."""
+    a = Terminal("1", TerminalRole.COIL, alternates=("b", "a"))
+    b = Terminal("1", TerminalRole.COIL, alternates=("a", "b"))
+    assert a == b
+    assert hash(a) == hash(b)
+    assert a.alternates == ("a", "b")
+    with pytest.raises(TypeError):
+        Terminal("1", TerminalRole.COIL, alternates=("a", "a"))
+
+
+def test_alternates_check_can_fail_on_an_unsorted_tuple() -> None:
+    """The same comparison on a plain tuple field is unequal: the check discriminates."""
+
+    @dataclass(frozen=True)
+    class Plain:
+        alternates: tuple[str, ...] = ()
+
+    assert Plain(("b", "a")) != Plain(("a", "b"))
+
+
 # E10: a leaf stores its terminals once; a composite computes them from its sub-blocks.
 _LEAVES = {"SupplyInput", "Channel", "Device"}
 _COMPUTED = {
