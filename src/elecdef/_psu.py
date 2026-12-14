@@ -44,15 +44,6 @@ class PowerSupply(Block):
     body: Body | None = None
     symbol: Symbol | None = None
 
-    def __post_init__(self) -> None:
-        """Refuse markings that are not a tuple of str."""
-        super().__post_init__()
-        if not (
-            isinstance(self.markings, tuple) and all(isinstance(m, str) for m in self.markings)
-        ):
-            message = "markings is a tuple of str"
-            raise TypeError(message)
-
     def _joined(self) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
         """The pins and links with the OK contact numbered AUX 1 when it has no pins of its own."""
         outputs = tuple(

@@ -20,11 +20,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from shape import assert_breaches, dataclasses_of_surface, hints
 
-from elecdef import At, Quantity, Unit, check, pick
+from elecdef import At, CircuitBreaker, Contact, Quantity, Unit, check, pick
 from elecdef._quantity import Kind
 from elecdef.cable import core_colour
 from elecdef.pins import Link, Marking, Pin, contact_pins, pair_poles, pin_side, poles, throws
-from elecdef.vocab import ConductorMark, ContactForm
+from elecdef.vocab import ConductorMark, ContactFeature, ContactForm
 
 CLASSES = dataclasses_of_surface()
 _ALLOWED = (TypeError, ValueError)
@@ -33,105 +33,14 @@ _UNION = (typing.Union, types.UnionType)
 # Appendix B gap: D11, each entry is a field that accepts a wrong type.
 BREACHES_D11: frozenset[str] = frozenset(
     {
-        "AnalogIo.bits",
-        "AnalogIo.rtd",
-        "AnalogIo.thermocouple",
-        "AnalogIo.wires",
-        "Body.ip",
-        "Body.mounting",
-        "Cable.armour",
-        "Cable.conductor",
-        "Cable.cores",
-        "Cable.flame_retardant",
-        "Cable.halogen_free",
-        "Cable.screen",
-        "Cable.sheath_colour",
-        "Cable.sheath_material",
-        "Cable.type_code",
-        "Channel.number",
-        "Channel.signal",
-        "Channel.symbol",
-        "ChannelGroup.connection",
-        "ChannelGroup.isolated",
-        "CircuitBreaker.aux",
-        "CircuitBreaker.body",
-        "CircuitBreaker.connection",
-        "CircuitBreaker.curve",
-        "CircuitBreaker.rating",
-        "CircuitBreaker.symbol",
-        "Coil.connection",
-        "Coil.kind",
-        "Coil.own_pins",
-        "Coil.suppression",
-        "Coil.symbol",
-        "Computer.body",
-        "Computer.ports",
-        "Computer.supply",
-        "Conductor.colour",
-        "Conductor.conductor_class",
-        "Conductor.insulation",
-        "Conductor.material",
-        "Connection.conductors_per_clamp",
-        "Connection.material",
-        "Connection.screw",
-        "Connection.technology",
-        "Connector.body",
-        "Connector.coding",
-        "Connector.connection",
-        "Connector.family",
-        "Connector.gender",
-        "Connector.locking",
-        "Connector.rating",
-        "Connector.symbol",
-        "Contact.connection",
-        "Contact.electrical_life",
-        "Contact.features",
-        "Contact.form",
-        "Contact.material",
-        "Contact.mechanical_life",
-        "Contact.own_pins",
-        "Contact.scheme",
-        "Contact.symbol",
-        "ContactBlock.actuator",
-        "ContactBlock.body",
-        "ContactBlock.contacts",
-        "ContactBlock.numbered_from",
-        "ContactBlock.symbol",
         "ContactCircuit.closed_at_rest",
         "ContactCircuit.common",
         "ContactCircuit.throw",
-        "Contactor.aux",
-        "Contactor.body",
-        "Contactor.coil",
-        "Contactor.main",
-        "Contactor.rating",
         "Core.conductor",
         "Core.role",
         "CoreColour.colours",
         "CoreColour.number",
         "CoreColour.screen",
-        "Device.body",
-        "Device.connection",
-        "Device.rating",
-        "Device.symbol",
-        "DigitalInput.input_type",
-        "DigitalInput.polarity",
-        "DigitalOutput.kind",
-        "DigitalOutput.polarity",
-        "DigitalOutput.short_circuit_protected",
-        "Fuse.connection",
-        "Fuse.fuse_class",
-        "Fuse.indicator",
-        "Fuse.speed",
-        "Fuse.symbol",
-        "Fuse.system",
-        "FuseHolder.body",
-        "FuseHolder.connection",
-        "FuseHolder.disconnect",
-        "FuseHolder.indicator",
-        "FuseHolder.rating",
-        "FuseHolder.symbol",
-        "FuseHolder.system",
         "Issue.code",
         "Issue.message",
         "Issue.subject",
@@ -139,57 +48,15 @@ BREACHES_D11: frozenset[str] = frozenset(
         "Level.potential",
         "Link.closed_at_rest",
         "Link.kind",
-        "Overload.aux",
-        "Overload.body",
-        "Overload.connection",
-        "Overload.phase_failure",
-        "Overload.reset",
-        "Overload.symbol",
-        "Overload.trip_class",
         "Pick.issue",
         "Pin.alternates",
         "Pin.marking",
         "Pin.role",
         "Pin.side",
-        "PlcCard.body",
-        "PlcCard.bus",
-        "PlcCard.form",
-        "PlcCard.pl",
-        "PlcCard.role",
-        "PlcCard.sil",
-        "PlcCard.supply",
         "Pole.line",
         "Pole.pins",
         "Port.connector",
         "Port.kind",
-        "PowerSupply.body",
-        "PowerSupply.circuit_class",
-        "PowerSupply.connection",
-        "PowerSupply.input",
-        "PowerSupply.isolated",
-        "PowerSupply.kind",
-        "PowerSupply.ok_contact",
-        "PowerSupply.overload",
-        "PowerSupply.redundant",
-        "PowerSupply.symbol",
-        "Rating.overvoltage_category",
-        "Rating.pollution_degree",
-        "Relay.body",
-        "Relay.coil",
-        "Relay.contacts",
-        "Relay.force_guided",
-        "Relay.kind",
-        "Relay.latching",
-        "Relay.timer_function",
-        "SupplyInput.connection",
-        "SupplyInput.pins",
-        "TerminalBlock.body",
-        "TerminalBlock.kind",
-        "TerminalBlock.levels",
-        "TerminalBlock.rail",
-        "TerminalBlock.rating",
-        "TerminalBlock.sides",
-        "TerminalBlock.symbol",
     }
 )
 # Appendix B gap: D18, a parse function returns None or takes a non-str.
@@ -531,6 +398,38 @@ def test_d11_gate_catches_a_loose_class() -> None:
         assert_breaches({"Loose.x"}, frozenset(), "D11")
     with pytest.raises(AssertionError, match="stale table entries"):
         assert_breaches(set(), frozenset({"Gone.x"}), "D11")
+
+
+@pytest.mark.parametrize(
+    ("cls", "kwargs"),
+    [
+        (Contact, {"features": {ContactFeature.MIRROR}}),
+        (CircuitBreaker, {"aux": []}),
+        (Contact, {"form": "make"}),
+        (Contact, {"min_load_voltage": Unit.V(5)}),
+        (Contact, {"switching": (None,)}),
+        (Contact, {"mechanical_life": True}),
+    ],
+    ids=[
+        "set-for-frozenset",
+        "list-for-tuple",
+        "str-for-enum",
+        "quantity-for-range",
+        "none-in-tuple",
+        "bool-for-int",
+    ],
+)
+def test_d11_a_wrong_typed_field_is_refused_at_construction(
+    cls: type, kwargs: dict[str, Any]
+) -> None:
+    """A set, a list, a str, a Quantity, a None in a tuple and a bool are each refused."""
+    with pytest.raises(TypeError):
+        cls(**kwargs)
+
+
+def test_d11_a_valid_contact_hashes() -> None:
+    """The frozenset of features keeps a contact hashable."""
+    assert hash(Contact(features=frozenset({ContactFeature.MIRROR}))) is not None
 
 
 # D18 -------------------------------------------------------------------------------------------

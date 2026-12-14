@@ -43,8 +43,9 @@ def test_power_loss_holds_one_range_with_its_load():
     assert Rating(power_loss=loss).power_loss is loss
 
 
-def test_power_loss_takes_a_bare_power_quantity_like_other_single_figures():
-    assert Rating(power_loss=U.W(4)).power_loss == U.W(4)  # ty: ignore[invalid-argument-type] - a bare Quantity is accepted by the kind check
+def test_power_loss_refuses_a_bare_quantity():
+    with pytest.raises(TypeError):
+        Rating(power_loss=U.W(4))  # ty: ignore[invalid-argument-type] - the annotation is Range
 
 
 def test_a_current_range_in_power_loss_is_refused():

@@ -25,7 +25,7 @@ D17_VALUE_READS = frozenset({"src/elecdef/_poles.py:_order", "src/elecdef/_range
 # D18: `raise ValueError` outside a parse function.
 D18_RAISES = frozenset[str]()
 # D32: an ANN401 noqa under src.
-D32_NOQA = frozenset({"src/elecdef/_block.py:12"})
+D32_NOQA = frozenset({"src/elecdef/_block.py:13"})
 # D27: classes with a positional init field; no class has a Key, so none may.
 D27_POSITIONAL = frozenset(
     {
@@ -354,7 +354,7 @@ def test_d40_can_fail():
 
 MALFORMED = sorted((family.ROOT / "tests" / "fixtures" / "malformed").glob("*.py"))
 # D14: `raise TypeError` lines under src that no malformed fixture reaches (a ceiling that falls).
-D14_UNCOVERED = 50
+D14_UNCOVERED = 40
 
 
 def test_d14_every_type_error_line_has_a_malformed_fixture():

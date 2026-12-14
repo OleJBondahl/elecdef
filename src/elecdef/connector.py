@@ -32,16 +32,10 @@ class Connector(Block):
     symbol: Symbol | None = None
 
     def __post_init__(self) -> None:
-        """Refuse poles that are not a positive int, and a shielded that is not a bool."""
+        """Refuse poles that are not positive."""
         super().__post_init__()
-        poles = self.poles
-        if poles is not None and (
-            not isinstance(poles, int) or isinstance(poles, bool) or poles < 1
-        ):
-            message = f"poles is a positive int, not {poles!r}"
-            raise TypeError(message)
-        if not isinstance(self.shielded, bool):
-            message = f"shielded is a bool, not {type(self.shielded).__name__}"
+        if self.poles is not None and self.poles < 1:
+            message = f"poles is a positive int, not {self.poles!r}"
             raise TypeError(message)
 
     @property

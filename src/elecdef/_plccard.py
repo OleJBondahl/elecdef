@@ -42,15 +42,6 @@ class PlcCard(Block):
     pl: Pl | None = None
     body: Body | None = None
 
-    def __post_init__(self) -> None:
-        """Refuse groups that are not a tuple of ChannelGroup."""
-        super().__post_init__()
-        if not (
-            isinstance(self.groups, tuple) and all(isinstance(g, ChannelGroup) for g in self.groups)
-        ):
-            message = "groups is a tuple of ChannelGroup"
-            raise TypeError(message)
-
     @property
     def channels(self) -> tuple[Channel, ...]:
         """Every channel of every group, numbered 1..N."""

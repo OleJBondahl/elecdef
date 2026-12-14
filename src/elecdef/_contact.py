@@ -41,12 +41,9 @@ class Contact(Block):
     symbol: Symbol | None = None
 
     def __post_init__(self) -> None:
-        """Check the figures, then refuse a number or form the scheme cannot mark."""
+        """Check the figures, then refuse a number out of range."""
         super().__post_init__()
-        number = self.number
-        if number is not None and (
-            not isinstance(number, int) or isinstance(number, bool) or not 1 <= number <= _MAX_N
-        ):
+        if self.number is not None and not 1 <= self.number <= _MAX_N:
             message = "number is an int from 1 to 9"
             raise TypeError(message)
         self._computed()

@@ -58,9 +58,6 @@ class AnalogIo(Block):
     accuracy: Ranges = figure(Kind.RATIO, many=True)
 
 
-_ELECTRICAL = (DigitalInput, DigitalOutput, AnalogIo, Contact)
-
-
 @dataclass(frozen=True)
 class Channel(Block):
     """One channel: its signal, number, electrical block and the pins it is wired on.
@@ -73,16 +70,6 @@ class Channel(Block):
     electrical: DigitalInput | DigitalOutput | AnalogIo | Contact | None = None
     pins: tuple[Pin, ...] = ()
     symbol: Symbol | None = None
-
-    def __post_init__(self) -> None:
-        """Refuse an electrical block of another type, or pins that are not a tuple of Pin."""
-        super().__post_init__()
-        if self.electrical is not None and not isinstance(self.electrical, _ELECTRICAL):
-            message = "electrical is a DigitalInput, DigitalOutput, AnalogIo or Contact"
-            raise TypeError(message)
-        if not (isinstance(self.pins, tuple) and all(isinstance(p, Pin) for p in self.pins)):
-            message = "pins is a tuple of Pin"
-            raise TypeError(message)
 
 
 @dataclass(frozen=True)
@@ -100,19 +87,11 @@ class ChannelGroup(Block):
     connection: Connection | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a template that is not a Channel, or markings that are not a tuple of str."""
+        """Refuse a template channel that carries a number or pins."""
         super().__post_init__()
-        if self.template is not None and not isinstance(self.template, Channel):
-            message = "template is a Channel"
-            raise TypeError(message)
         if self.template is not None and (self.template.number is not None or self.template.pins):
             message = "a template channel carries no number or pins; the group numbers them"
             raise TypeError(message)
-        for name in ("markings", "common"):
-            value = getattr(self, name)
-            if not (isinstance(value, tuple) and all(isinstance(each, str) for each in value)):
-                message = f"{name} is a tuple of str"
-                raise TypeError(message)
 
     def channels(self, first: int = 1) -> tuple[Channel, ...]:
         """The template copied once per marking, numbered from `first`, on a SIGNAL pin each."""
