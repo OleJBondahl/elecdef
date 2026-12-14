@@ -90,7 +90,9 @@ def test_family_hash_fails_on_one_character(tmp_path):
     import test_family_rules as rules
 
     (tmp_path / "RULES.md").write_text(
-        (family.ROOT / "RULES.md").read_text(encoding="utf-8").replace("F1.", "F1,", 1),
+        (family.ROOT / "RULES.md")
+        .read_text(encoding="utf-8")
+        .replace("frozen dataclass", "frozen dataclasss", 1),
         encoding="utf-8",
     )
     with pytest.raises(AssertionError):
