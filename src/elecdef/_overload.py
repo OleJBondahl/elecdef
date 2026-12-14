@@ -23,8 +23,8 @@ def _main(poles: int | None) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
     """The main pins `1/L1 2/T1 ...` of `poles` poles, each pole joined by a conductive link."""
     if poles is None:
         return (), ()
-    if not isinstance(poles, int) or isinstance(poles, bool) or not 1 <= poles <= _MAX_POLES:
-        message = "poles is an int from 1 to 9"
+    if not 1 <= poles <= _MAX_POLES:
+        message = "poles is from 1 to 9"
         raise TypeError(message)
     pins: tuple[Pin, ...] = ()
     links: tuple[Link, ...] = ()

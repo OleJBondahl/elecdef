@@ -148,3 +148,16 @@ def test_fuse_melting_energy_round_trips_and_refuses_a_wrong_kind() -> None:
     assert Fuse().i2t is None
     with pytest.raises(TypeError):
         Fuse(i2t=Range(Role.RATED, nom=U.A(2)))
+
+
+@pytest.mark.parametrize("cls", [Overload, FuseHolder, CircuitBreaker])
+@pytest.mark.parametrize("poles", [True, 1.0, "2"])
+def test_a_wrong_typed_poles_is_refused_at_construction(cls, poles):
+    with pytest.raises(TypeError):
+        cls(poles=poles)
+
+
+@pytest.mark.parametrize("poles", [0, 10])
+def test_an_overload_poles_out_of_range_is_refused(poles):
+    with pytest.raises(TypeError):
+        _ = Overload(poles=poles).pins

@@ -20,8 +20,8 @@ def pole_pins(poles: int | None) -> tuple[tuple[Pin, ...], tuple[Link, ...]]:
     """The pins `2p-1` (LINE) and `2p` (LOAD) per pole, each pole joined by a protective link."""
     if poles is None:
         return (), ()
-    if not isinstance(poles, int) or isinstance(poles, bool) or poles < 1:
-        message = "poles is an int of 1 or more"
+    if poles < 1:
+        message = "poles is 1 or more"
         raise TypeError(message)
     pins: tuple[Pin, ...] = ()
     links: tuple[Link, ...] = ()
