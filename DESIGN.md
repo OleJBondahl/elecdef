@@ -11,8 +11,8 @@ elecdef is for every electrical and electronic engineer working in Python: one t
 definition of each basic thing in the electrical world, so that nobody types a coil, a contact or
 a cable again. A parts library describes a real product by filling the blocks' values. An
 application, a script or a notebook reads the values through one small typed surface. The
-library judges nothing: it holds facts and looks them up. It has no runtime dependency and
-runs with or without the rest of the family.
+library judges nothing: it holds facts and looks them up. It depends on `refdef` only
+and runs with or without the rest of the family.
 
 ## 1a. Direction
 
@@ -28,7 +28,7 @@ elecdef grows into the formal definition of an electrical system: from the whole
 | Library | Owns | Never holds |
 |---|---|---|
 | `symdef` | how a thing is drawn: symbols, frames, ports, geometry | a rating, a unit, a marking's meaning |
-| `elecdef` | what a thing is: blocks, values, markings, internal links | a coordinate, a page, a designation string, a drawing key's meaning |
+| `elecdef` | what a thing is: blocks, values, markings, internal links | a coordinate, a page, a parsed or printed designation, a drawing key's meaning |
 | `refdef` | what a thing is called: designations, levels, letter codes, numbering, sort | a device fact, a marking's meaning |
 | an application | how a project is laid out, checked and printed | a copy of any fact above |
 
@@ -192,10 +192,9 @@ The three needs behind this section are N11 (current as `Ranges`), N12 (power lo
 
 Checks and judgements (is this load acceptable, is this wire big enough), derating and
 temperature factors, conductor resistance, cable type-code decoding (the `Scheme` enum and the
-opaque `TypeCode` leave the slot), calculations across blocks, drawing, designations and PLC tags, file reading or writing, multilingual names,
-assemblies of several products. Pilot devices, sensors, motors, passives and semiconductors
+opaque `TypeCode` leave the slot), calculations across blocks, drawing, PLC tags, multilingual names. Pilot devices, sensors, motors, passives and semiconductors
 arrive as blocks after v1; until then they are a `Device`.
-Instances and topology arrive by the direction in section 1a, as the shape spec defines them.
+Instances and topology arrive by the direction in section 1a; the system section defines them.
 
 ## 7. Docs and agents
 

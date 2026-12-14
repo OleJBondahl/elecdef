@@ -150,7 +150,7 @@ elecdef.tables.E_SERIES: preferred value series E3, E6, E12 and E24 as (series, 
 elecdef.tables.OVERVOLTAGE_IMPULSE: impulse withstand voltage per overvoltage category.
 elecdef.tables.TRIP_TIMES: trip time band in seconds per trip class, at 7.2 times the setting.
 Rules:
-F1. The library declares no runtime dependency and imports only the standard library and itself; libraries of the family never import each other.
+F1. A library declares no runtime dependency except the family library its own `[tool.family]` lists in `imports`, and imports only the standard library, itself and those; the direction is one way.
 F2. Every value is a frozen dataclass or an enum; the library performs no file, network, clock or random access.
 F3. Validation returns issues as values and never raises for content; only a malformed call (a wrong type, a wrong kind of argument, or a shape the library's RULES.md names as malformed) raises TypeError.
 F4. A closed vocabulary is an enum or a typed constant, never a string.

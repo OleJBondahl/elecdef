@@ -79,7 +79,7 @@ def test_no_door_callable_takes_a_foreign_name() -> None:
 
 
 def test_check_and_product_take_no_coordinate() -> None:
-    """`check` and `Product` take no x, y, page, tag, svg or designation."""
+    """`check` and `Product` take no x, y, page, tag or svg."""
     banned = _banned()
     assert banned >= {"x", "y", "page"}
     assert not banned & set(inspect.signature(check).parameters)

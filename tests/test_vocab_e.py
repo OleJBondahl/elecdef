@@ -24,6 +24,8 @@ E1_ALLOWLIST = (
     "text",
     "message",
     "subject",
+    "label",
+    "segments",
 )
 
 

@@ -7,7 +7,7 @@ tests/test_agents.py
 tests/test_standalone.py
 tests/test_lean.py
 tests/test_family_rules.py
-tests/test_pyproject_terminals.py
+tests/test_pyproject_pins.py
 tests/test_site.py
 tests/test_release_guard.py
 tests/test_design_guard.py

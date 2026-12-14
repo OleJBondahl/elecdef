@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import family
+import pytest
 
 SCRIPT = family.ROOT / "scripts" / "family_compare.py"
 FILES = ["a.txt", "sub/b.txt"]
@@ -56,3 +57,41 @@ def test_a_missing_file_fails(tmp_path):
 def test_the_list_names_itself():
     listing = family.ROOT / "scripts" / "family_files.txt"
     assert "scripts/family_files.txt" in listing.read_text(encoding="utf-8").split()
+
+
+def _lib(root: Path, *, imports: str, deps: str, src: str) -> Path:
+    """A one-module library tree with the given `imports`, `dependencies` and module text."""
+    (root / "src" / "lib").mkdir(parents=True)
+    (root / "src" / "lib" / "mod.py").write_text(src, encoding="utf-8")
+    (root / "pyproject.toml").write_text(
+        f'[project]\nname = "lib"\ndependencies = {deps}\n[tool.family]\nimports = {imports}\n',
+        encoding="utf-8",
+    )
+    return root
+
+
+def test_f1_and_f13_follow_the_imports_list(tmp_path):
+    ok = _lib(
+        tmp_path / "ok", imports='["refdef"]', deps='["refdef==0.4.0"]', src="import refdef\n"
+    )
+    family.gate_f1(ok)
+    family.gate_f13(ok)
+    alone = _lib(tmp_path / "alone", imports="[]", deps="[]", src="import refdef\n")
+    with pytest.raises(AssertionError, match="F1"):
+        family.gate_f1(alone)
+    with pytest.raises(AssertionError, match="F13"):
+        family.gate_f13(alone)
+    ranged = _lib(tmp_path / "ranged", imports='["refdef"]', deps='["refdef>=0.4"]', src="")
+    with pytest.raises(AssertionError, match="F1"):
+        family.gate_f1(ranged)
+
+
+def test_family_hash_fails_on_one_character(tmp_path):
+    import test_family_rules as rules
+
+    (tmp_path / "RULES.md").write_text(
+        (family.ROOT / "RULES.md").read_text(encoding="utf-8").replace("F1.", "F1,", 1),
+        encoding="utf-8",
+    )
+    with pytest.raises(AssertionError):
+        rules.check_family_rules(tmp_path)

@@ -74,7 +74,7 @@ def test_lists_equal_can_fail_on_synthetic_text():
 
 
 def test_lists_equal_can_fail_on_altered_real_text():
-    altered = RULES_TEXT.replace("`subject`.", "`subjects`.", 1)
+    altered = RULES_TEXT.replace("`segments`.", "`segmentss`.", 1)
     assert altered != RULES_TEXT
     assert not lists_equal(altered, "E1", E1_ALLOWLIST)
 

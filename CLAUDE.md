@@ -1,7 +1,7 @@
 # elecdef: agent guide
 
 elecdef is a standard-agnostic electrical engineering vocabulary: strict, typed, immutable Python
-values with no runtime dependency. A sibling library follows the same family rules.
+values whose one runtime dependency is `refdef`. A sibling library follows the same family rules.
 Docs: <https://olejbondahl.github.io/elecdef/>. Surface: `python -m elecdef api`.
 
 ## Read first
@@ -15,7 +15,7 @@ with them is wrong. Family rules F1-F17 are shared with the sibling library; the
 coverage floor, the tests on Python 3.14, the two guards, and the strict site build. Its last
 stdout line is `site built: .site`. Each shared test guards one family rule:
 
-- `test_deps` (F1): no runtime dependency, stdlib and the package only.
+- `test_deps` (F1): the one-way dependency; stdlib, the package and the listed family library only.
 - `test_pure` (F2), `test_check` and `test_malformed` (F3): frozen values, no I/O, issues as values.
 - `test_vocab` (F4): a closed vocabulary is never a bare `str`.
 - `test_boundary` (F5, F6, F13): no boundary names, no application default, no sibling import.
