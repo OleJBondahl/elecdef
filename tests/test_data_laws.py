@@ -32,6 +32,10 @@ _UNION = (typing.Union, types.UnionType)
 
 # D11 holds at zero: no field of a surface dataclass takes a wrong-typed value.
 BREACHES_D11: frozenset[str] = frozenset()
+# D11 gate use: a surface dataclass with init fields whose construction does not reach check_fields.
+BREACHES_D11_BLOCKS: frozenset[str] = frozenset(
+    {"At", "Product", "Quantity", "Range", "Symbol", "TypeCode"}
+)
 # Appendix B gap: D18, a parse function returns None or takes a non-str.
 BREACHES_D18: frozenset[str] = frozenset(
     {
@@ -371,6 +375,51 @@ def test_d11_gate_catches_a_loose_class() -> None:
         assert_breaches({"Loose.x"}, frozenset(), "D11")
     with pytest.raises(AssertionError, match="stale table entries"):
         assert_breaches(set(), frozenset({"Gone.x"}), "D11")
+
+
+def _reaches_check_fields(cls: type) -> bool:
+    """True when `__post_init__` or an own `__init__` reaches `check_fields`."""
+    for name in ("__post_init__", "__init__"):
+        method = getattr(cls, name, None)
+        if method is None or (name == "__init__" and "__init__" not in vars(cls)):
+            continue
+        try:
+            source = inspect.getsource(method)
+            if "check_fields(self)" in source or "super().__post_init__()" in source:
+                return True
+        except OSError, TypeError:
+            continue
+    return False
+
+
+def found_d11_blocks(classes: Sequence[type]) -> set[str]:
+    """The classes with an init field that check types by hand and not through the one gate."""
+    return {
+        cls.__name__
+        for cls in classes
+        if any(f.init for f in fields(cls)) and not _reaches_check_fields(cls)
+    }
+
+
+def test_d11_every_class_reaches_the_one_gate() -> None:
+    """Every surface dataclass with init fields calls check_fields, itself or through Block."""
+    assert_breaches(found_d11_blocks(CLASSES), BREACHES_D11_BLOCKS, "D11 blocks")
+
+
+def test_d11_blocks_gate_catches_a_hand_written_class() -> None:
+    """Can fail: a hand-written isinstance block is reported, and a stale entry is refused."""
+
+    @dataclasses.dataclass(frozen=True)
+    class ByHand:
+        x: int
+
+        def __post_init__(self) -> None:
+            if not isinstance(self.x, int):
+                raise TypeError
+
+    assert found_d11_blocks([ByHand]) == {"ByHand"}
+    with pytest.raises(AssertionError, match="stale table entries"):
+        assert_breaches(set(), frozenset({"Gone"}), "D11 blocks")
 
 
 @pytest.mark.parametrize(
