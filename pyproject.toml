@@ -159,7 +159,7 @@ ignore_names = [
     "pick_up", "drop_out", "resistance", "apparent_power", "operate_time",
     "release_time", "features", "switching", "min_load_voltage", "min_load_current",
     "mechanical_life", "electrical_life", "latching", "force_guided", "timer_function",
-    "actuator",
+    "actuator", "version",
     # ED-8 block fields
     "rating", "body", "connector", "power", "family", "coding", "gender", "locking", "sides",
     "cross_section", "short_time_current", "rail",
