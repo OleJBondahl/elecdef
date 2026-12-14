@@ -30,9 +30,9 @@ from elecdef.vocab._misc import (
     Gender,
     LevelKind,
     Locking,
+    MountingRail,
     PortKind,
     Potential,
-    Rail,
 )
 from elecdef.vocab._plc import (
     Bus,
@@ -91,6 +91,7 @@ __all__ = [
     "LevelKind",
     "Locking",
     "Mounting",
+    "MountingRail",
     "OutputKind",
     "OverloadBehaviour",
     "OvervoltageCategory",
@@ -100,7 +101,6 @@ __all__ = [
     "PortKind",
     "Potential",
     "PsuKind",
-    "Rail",
     "RelayKind",
     "Reset",
     "RtdType",

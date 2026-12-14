@@ -5,6 +5,7 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- The `elecdef.terminal` door is now `elecdef.terminal_block` (`TerminalBlock` and `Level` keep their names), `vocab.Rail` is now `MountingRail` and `conductor.Conductor` is now `ConductorProduct`: the names `terminal`, `Rail` and `Conductor` are freed for the system layer.
 - Every surface value refuses a wrong-typed field at construction with a `TypeError` (a list for a tuple, a set for a frozenset, any object for an enum, a bool for an int, a `Quantity` for a `Range`); `Contact.features` takes a `frozenset`, and `Rating.power_loss` no longer takes a bare `Quantity`.
 
 ## 0.9.1 (2026-12-09)

@@ -18,7 +18,7 @@ from elecdef._range import At, Pick, Range, Ranges, Role, pick
 from elecdef._rating import Rating
 from elecdef._relay import ContactBlock, Contactor, Relay
 from elecdef.fuse import Fuse
-from elecdef.terminal import TerminalBlock
+from elecdef.terminal_block import TerminalBlock
 
 __all__ = [
     "At",

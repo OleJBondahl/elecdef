@@ -8,7 +8,7 @@ from elecdef._corecolour import CoreColour, core_colour
 from elecdef._fields import check_fields
 from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range, Ranges
-from elecdef.conductor import Conductor
+from elecdef.conductor import ConductorProduct
 from elecdef.pins import Pin, PinRole
 from elecdef.vocab import Armour, Colour, CoreRole, Scheme, Screen, SheathMaterial
 
@@ -25,7 +25,7 @@ class Core:
     colour: tuple[Colour, ...] = ()
     pair: int | None = None
     role: CoreRole | None = None
-    conductor: Conductor | None = None
+    conductor: ConductorProduct | None = None
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type."""
@@ -60,7 +60,7 @@ class Cable(Block):
 
     needs: ClassVar[tuple[str, ...]] = ("cores",)
 
-    conductor: Conductor | None = None
+    conductor: ConductorProduct | None = None
     cores: tuple[Core, ...] = ()
     screen: Screen | None = None
     armour: Armour | None = None

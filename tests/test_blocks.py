@@ -13,7 +13,7 @@ from typing import Any, get_type_hints
 import elecdef
 from elecdef import Coil, Connection, IssueCode, Symbol, check
 from elecdef._block import Block
-from elecdef.terminal import TerminalBlock
+from elecdef.terminal_block import TerminalBlock
 
 
 def _dataclasses() -> list[type]:
@@ -200,7 +200,7 @@ _NEEDS = {
     "PowerSupply": ("output_voltage", "output_current"),
     "PlcCard": ("groups",),
     "TerminalBlock": ("levels",),
-    "Conductor": ("area",),
+    "ConductorProduct": ("area",),
     "Cable": ("cores",),
 }
 

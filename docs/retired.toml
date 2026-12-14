@@ -1,3 +1,19 @@
 # Persisted names removed from the shape, as `Class`, `Class.field` or `Enum.MEMBER`.
 # A name listed here is never reused; the guard `scripts/shape_guard.py` reads this file.
-retired = []
+retired = [
+    "Conductor",
+    "Conductor.area",
+    "Conductor.colour",
+    "Conductor.conductor_class",
+    "Conductor.gauge",
+    "Conductor.insulation",
+    "Conductor.material",
+    "Conductor.max_temperature",
+    "Conductor.needs",
+    "Conductor.voltage_u",
+    "Conductor.voltage_u0",
+    "Rail",
+    "Rail.DIN_15",
+    "Rail.DIN_35",
+    "Rail.NONE",
+]

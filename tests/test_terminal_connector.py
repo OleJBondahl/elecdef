@@ -9,7 +9,7 @@ from elecdef.computer import Computer, Port
 from elecdef.connector import Connector
 from elecdef.pins import Link, LinkKind, Pin, PinRole, Side
 from elecdef.supply import SupplyInput
-from elecdef.terminal import Level
+from elecdef.terminal_block import Level
 from elecdef.vocab import ConnectorFamily, LevelKind, PortKind, Potential
 
 

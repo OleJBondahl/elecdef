@@ -28,7 +28,7 @@ class Potential(Vocab):
     OTHER = ""
 
 
-class Rail(Vocab):
+class MountingRail(Vocab):
     """The mounting rail kind."""
 
     DIN_35 = "35 mm top-hat rail"

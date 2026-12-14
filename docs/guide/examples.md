@@ -143,7 +143,7 @@ The pins of a fuse, a breaker, a power supply, a terminal block and a cable are 
 ```python
 from elecdef import Range, Role, TerminalBlock, Unit as U
 from elecdef.connections import PUSH_IN, SCREW
-from elecdef.terminal import Level
+from elecdef.terminal_block import Level
 from elecdef.vocab import LevelKind, Potential
 
 terminal = TerminalBlock(

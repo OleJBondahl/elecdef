@@ -140,8 +140,8 @@ kind, two conditions of one kind in an `At`) raises `TypeError`; content never d
 | `SupplyInput` | Connection | what a powered thing draws: voltage and current per conditions; its supply pins |
 | `Contact` | Connection | form (make, break, changeover) and features; switching current per voltage, current kind and utilisation code; limiting voltage per current kind; minimum load; material; life |
 | `Coil` | Connection | kind; voltage per current kind and frequency; pick-up and drop-out as ratio; resistance; power and apparent power per coil state; times; suppression; A1-A2 |
-| `Conductor` | - | material; class; area; insulation; temperature; colour; voltages |
-| `Cable` | Conductor | cores (number, colour, pair, drain); screen; armour; diameter; bend radii; sheath; temperature; flags; opaque type code with scheme |
+| `ConductorProduct` | - | material; class; area; insulation; temperature; colour; voltages |
+| `Cable` | ConductorProduct | cores (number, colour, pair, drain); screen; armour; diameter; bend radii; sheath; temperature; flags; opaque type code with scheme |
 | `TerminalBlock` | Connection per side, Rating, Body | kind; levels with marking and potential; sides; cross-section; width; rail |
 | `Relay` | Coil, Contact, Body | kind; contacts; latching; force-guided; timer function |
 | `Contactor` | Coil, Contact, Rating, Body | main poles; auxiliaries (a mirror contact is an auxiliary with that feature) |
@@ -174,8 +174,8 @@ names not exported at top level: `elecdef.vocab` (`Kind` and every vocabulary en
 functions, `throws` and `poles`), `elecdef.connections` (`SCREW`, `SPRING_CAGE`, `PUSH_IN`, `TENSION`, `IDC`, `CRIMP`,
 `SOLDER`, `PRESS_IN`, `PLUG_IN`, `BOLT`, `WIRE_WRAP`, `THT`, `SMD`), `elecdef.tables`,
 `elecdef.supply` (`SupplyInput`), `elecdef.fuse` (`FuseHolder`), `elecdef.plc` (`Channel`,
-`ChannelGroup`, `DigitalInput`, `DigitalOutput`, `AnalogIo`), `elecdef.terminal` (`Level`),
-`elecdef.conductor` (`Conductor`), `elecdef.cable` (`Cable`, `Core`, `TypeCode`),
+`ChannelGroup`, `DigitalInput`, `DigitalOutput`, `AnalogIo`), `elecdef.terminal_block` (`Level`),
+`elecdef.conductor` (`ConductorProduct`), `elecdef.cable` (`Cable`, `Core`, `TypeCode`),
 `elecdef.connector` (`Connector`), `elecdef.computer` (`Computer`, `Port`). The examples in this file assume `from elecdef import
 Unit as U`. `python -m elecdef api` prints every surface name with its signature and docstring;
 `docs/api-snapshot.txt` is that output, and a test fails when they differ.

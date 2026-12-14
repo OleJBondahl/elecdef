@@ -28,13 +28,13 @@ from elecdef import (
 from elecdef import Unit as U  # noqa: N817 - the short alias the tests use
 from elecdef.cable import Cable, Core
 from elecdef.computer import Computer
-from elecdef.conductor import Conductor
+from elecdef.conductor import ConductorProduct
 from elecdef.connector import Connector
 from elecdef.fuse import FuseHolder
 from elecdef.pins import Link, LinkKind, Pin, PinRole
 from elecdef.plc import Channel, ChannelGroup
 from elecdef.supply import SupplyInput
-from elecdef.terminal import Level
+from elecdef.terminal_block import Level
 from elecdef.vocab import CoilKind, ContactForm, LevelKind, Potential
 
 FIXTURES = Path(__file__).parent / "fixtures" / "issues"
@@ -148,7 +148,7 @@ NEEDY = [
     (Overload(), "setting"),
     (PowerSupply(), "output_voltage"),
     (TerminalBlock(), "levels"),
-    (Conductor(), "area"),
+    (ConductorProduct(), "area"),
     (Cable(), "cores"),
     (PlcCard(), "groups"),
 ]

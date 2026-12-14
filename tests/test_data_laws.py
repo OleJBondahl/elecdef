@@ -69,7 +69,7 @@ BREACHES_D34: frozenset[str] = frozenset(
         "CircuitBreaker",
         "Coil",
         "Computer",
-        "Conductor",
+        "ConductorProduct",
         "Connection",
         "Connector",
         "Contact",

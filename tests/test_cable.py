@@ -1,4 +1,4 @@
-"""E-side gate for Conductor, Cable, Core and TypeCode (cable pins are proposed rows)."""
+"""E-side gate for ConductorProduct, Cable, Core and TypeCode (cable pins are proposed rows)."""
 
 import dataclasses
 from dataclasses import replace
@@ -7,35 +7,35 @@ import pytest
 
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
 from elecdef.cable import Cable, Core, CoreColour, TypeCode, core_colour
-from elecdef.conductor import Conductor
+from elecdef.conductor import ConductorProduct
 from elecdef.pins import PinRole
 from elecdef.tables import CORE_COLOURS
 from elecdef.vocab import Colour, CoreRole, Scheme, Screen
 
 
 def test_conductor_defaults_are_unfilled() -> None:
-    """A bare Conductor holds nothing and needs the area."""
-    c = Conductor()
+    """A bare ConductorProduct holds nothing and needs the area."""
+    c = ConductorProduct()
     assert c.area is None
     assert c.colour == ()
-    assert Conductor.needs == ("area",)
+    assert ConductorProduct.needs == ("area",)
 
 
 def test_conductor_takes_area_in_mm2() -> None:
     """An AREA quantity is held as given."""
-    assert Conductor(area=U.MM2("1.5"), colour=(Colour.BN,)).area == U.MM2("1.5")
+    assert ConductorProduct(area=U.MM2("1.5"), colour=(Colour.BN,)).area == U.MM2("1.5")
 
 
 def test_conductor_refuses_a_length_for_area() -> None:
     """A LENGTH quantity for area raises TypeError."""
     with pytest.raises(TypeError):
-        Conductor(area=U.M(2))
+        ConductorProduct(area=U.M(2))
 
 
 def test_conductor_is_frozen() -> None:
-    """A Conductor cannot be changed after construction."""
+    """A ConductorProduct cannot be changed after construction."""
     with pytest.raises(dataclasses.FrozenInstanceError):
-        Conductor().area = U.MM2(1)  # ty: ignore[invalid-assignment] - frozen on purpose
+        ConductorProduct().area = U.MM2(1)  # ty: ignore[invalid-assignment] - frozen on purpose
 
 
 # Cable and Core pins are proposed rows (spec section 2 "Proposed"): no source proves them.

@@ -391,13 +391,13 @@ assert PsuKind.AC_DC.name == "AC_DC"
 assert isinstance(PsuKind.AC_DC.gloss, str)
 ```
 
-### Rail
+### MountingRail
 
 ```python
-from elecdef.vocab import Rail
+from elecdef.vocab import MountingRail
 
-assert Rail.DIN_35.name == "DIN_35"
-assert isinstance(Rail.DIN_35.gloss, str)
+assert MountingRail.DIN_35.name == "DIN_35"
+assert isinstance(MountingRail.DIN_35.gloss, str)
 ```
 
 ### RelayKind

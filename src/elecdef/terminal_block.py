@@ -12,7 +12,7 @@ from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range
 from elecdef._rating import Rating
 from elecdef.pins import Link, LinkKind, Pin, PinRole, Side
-from elecdef.vocab import LevelKind, Potential, Rail
+from elecdef.vocab import LevelKind, MountingRail, Potential
 
 __all__ = ["Level"]
 
@@ -70,7 +70,7 @@ class TerminalBlock(Block):
     cross_section: Quantity | None = figure(Kind.AREA)
     short_time_current: Range | None = figure(Kind.CURRENT)
     width: Quantity | None = figure(Kind.LENGTH)
-    rail: Rail | None = None
+    rail: MountingRail | None = None
     rating: Rating | None = None
     body: Body | None = None
     symbol: Symbol | None = None

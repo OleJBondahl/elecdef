@@ -79,7 +79,7 @@ elecdef.vocab.PollutionDegree: pollution degree of the environment.
 elecdef.vocab.PortKind: the kind of a data port.
 elecdef.vocab.Potential: the potential a level carries.
 elecdef.vocab.PsuKind: the kind of power supply.
-elecdef.vocab.Rail: the mounting rail kind.
+elecdef.vocab.MountingRail: the mounting rail kind.
 elecdef.vocab.RelayKind: the kind of relay.
 elecdef.vocab.Reset: how a protective device is reset.
 elecdef.vocab.RtdType: the resistance thermometer type.
@@ -127,12 +127,12 @@ elecdef.plc.Channel: one channel: its signal, number, electrical block and the p
 elecdef.plc.ChannelGroup: channels that share a template and a common: one per marking, numbered from first.
 elecdef.plc.DigitalInput: what a digital input channel accepts: its type, polarity, voltage, thresholds and filter.
 elecdef.plc.DigitalOutput: what a digital output channel delivers: its stage, polarity and current.
-elecdef.terminal.Level: one level of a terminal: its marking, the potential it carries and its kind.
+elecdef.terminal_block.Level: one level of a terminal: its marking, the potential it carries and its kind.
 elecdef.fuse.FuseHolder: a fuse holder: pins 2p-1 and 2p per pole, each pole joined by a protective link.
 elecdef.connector.Connector: a connector: family, coding, poles, gender, locking and whether it is shielded.
 elecdef.computer.Computer: a computer: the supply it draws, its power and its data ports.
 elecdef.computer.Port: a data port: its kind, how many there are and the connector it takes, if stated.
-elecdef.conductor.Conductor: one conductor: material, class, cross-section, gauge, insulation, temperature and colour.
+elecdef.conductor.ConductorProduct: one conductor: material, class, cross-section, gauge, insulation, temperature and colour.
 elecdef.cable.Cable: a cable: conductor, cores, screen, sheath and ratings; its pins are one per core plus SH.
 elecdef.cable.Core: one core of a cable: number, colour, pair, role and own conductor.
 elecdef.cable.TypeCode: a cable type designation: the scheme family and the text as printed.

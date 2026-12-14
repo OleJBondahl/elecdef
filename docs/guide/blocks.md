@@ -117,7 +117,7 @@ assert [pin.marking for pin in block.pins] == ["53", "54", "61", "62"]
 
 ```python
 from elecdef import TerminalBlock
-from elecdef.terminal import Level
+from elecdef.terminal_block import Level
 from elecdef.vocab import LevelKind, Potential
 
 block = TerminalBlock(levels=(Level("1", Potential.L, LevelKind.FUSE),))

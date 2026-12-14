@@ -1,4 +1,4 @@
-"""The Conductor block: the wire of a cable or of a terminal, as a datasheet states it."""
+"""The ConductorProduct block: the wire of a cable or of a terminal, as a datasheet states it."""
 
 from dataclasses import dataclass
 from typing import ClassVar
@@ -7,11 +7,11 @@ from elecdef._block import Block, figure
 from elecdef._quantity import Kind, Quantity
 from elecdef.vocab import Colour, ConductorClass, ConductorMaterial, Insulation
 
-__all__ = ["Conductor"]
+__all__ = ["ConductorProduct"]
 
 
 @dataclass(frozen=True)
-class Conductor(Block):
+class ConductorProduct(Block):
     """One conductor: material, stranding class, cross-section, gauge, insulation and colour.
 
     It has no pins; a product must fill the area.

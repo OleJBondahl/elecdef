@@ -6,12 +6,12 @@ This page shows `elecdef.conductor` and `elecdef.cable`: a conductor, and a cabl
 
 ```python
 from elecdef import Unit
-from elecdef.conductor import Conductor
+from elecdef.conductor import ConductorProduct
 from elecdef.vocab import Colour, ConductorMaterial
 
-wire = Conductor(material=ConductorMaterial.CU, area=Unit.MM2("1.5"), colour=(Colour.BN,))
+wire = ConductorProduct(material=ConductorMaterial.CU, area=Unit.MM2("1.5"), colour=(Colour.BN,))
 assert wire.area == Unit.MM2("1.5")
-assert Conductor.needs == ("area",)
+assert ConductorProduct.needs == ("area",)
 ```
 
 ## A cable from the 44-colour table
