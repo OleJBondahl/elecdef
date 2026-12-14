@@ -460,23 +460,23 @@ def test_d11_a_wrong_typed_field_is_refused_at_construction(
 
 
 @pytest.mark.parametrize(
-    "build",
+    ("cls", "args"),
     [
-        lambda: Quantity(Decimal(1), "V"),
-        lambda: Range(Role.RATED, min=1),
-        lambda: At(1),
-        lambda: Symbol("k", version=True),
-        lambda: TypeCode("x", "y"),
-        lambda: Product(1, "m", Contact()),
+        (Quantity, (Decimal(1), "V")),
+        (functools.partial(Range, Role.RATED, min=1), ()),
+        (At, (1,)),
+        (Symbol, ("k", "1")),
+        (TypeCode, ("x", "y")),
+        (Product, (1, "m", Contact())),
     ],
     ids=["quantity", "range", "at", "symbol", "typecode", "product"],
 )
 def test_d11_the_formerly_hand_checked_classes_refuse_a_wrong_type(
-    build: Callable[[], object],
+    cls: Callable[..., object], args: tuple[object, ...]
 ) -> None:
     """Each class that once checked by hand still refuses a wrong-typed field."""
     with pytest.raises(TypeError):
-        build()
+        cls(*args)
 
 
 def test_d11_a_valid_contact_hashes() -> None:
