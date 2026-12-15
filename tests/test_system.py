@@ -206,6 +206,27 @@ def test_a_lookup_that_scans_is_found(monkeypatch) -> None:
     assert _builds_after_lookups(monkeypatch, scanning) > 0
 
 
+class _Watched(tuple):
+    """A tuple that counts how often it is iterated."""
+
+    scans = 0
+
+    def __iter__(self):
+        type(self).scans += 1
+        return super().__iter__()
+
+
+def test_a_lookup_does_not_iterate_the_stored_tuples() -> None:
+    system = _system()
+    for name in ("occurrences", "conductors"):
+        object.__setattr__(system, name, _Watched(getattr(system, name)))
+    _Watched.scans = 0
+    system.children(Key(("cab",)))
+    system.occurrence(OccurrenceRef(Key(("cab", "k1"))))
+    system.conductors_at(ref("cab", "k1"))
+    assert _Watched.scans == 0
+
+
 def _clean() -> System:
     relay = Occurrence(Key(("k1",)), of=Coil())
     board = Occurrence(
