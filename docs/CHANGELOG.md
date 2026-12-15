@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- elecdef depends on refdef 0.5.0, exact pin.
+
 ## 0.10.0 (2026-12-15)
 
 - `check` takes a `System` and reports `DANGLING_KEY` (a key that names nothing) and `UNKNOWN_TERMINAL` (a terminal the occurrence does not hold); `IssueCode` has twelve members. The guide page `system.md` and the design section 3.7 describe the system layer.

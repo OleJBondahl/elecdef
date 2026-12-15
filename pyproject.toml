@@ -12,7 +12,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ole Johan Bondahl" }]
 dependencies = [
-    "refdef==0.4.0",
+    "refdef==0.5.0",
 ]
 
 [project.urls]

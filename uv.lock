@@ -126,7 +126,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "refdef", specifier = "==0.4.0" }]
+requires-dist = [{ name = "refdef", specifier = "==0.5.0" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -416,11 +416,11 @@ wheels = [
 
 [[package]]
 name = "refdef"
-version = "0.4.0"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/78/e2/5c7376e4340f0b1dadc820e32987ceaa296bff8db4d175402f7944f405af/refdef-0.4.0.tar.gz", hash = "sha256:ea8e24d3050c98bdadec17ae22e7a6d3a6834c91509134d4ab8d8432b01a350e", size = 132071, upload-time = "2026-11-24T15:09:52.339Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/57/22/612fa2f7b5fb1219fc35e7ecb091f97e3e0ec8d0f575346edc5f78ae2b6c/refdef-0.5.0.tar.gz", hash = "sha256:628c59a2c272d6c21ab1c77e544ed217d9579e84d48e541abdd391f22b7d0395", size = 133242, upload-time = "2026-12-15T08:30:30.863Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/55/49/2abb41d827181030345ecce5b4815ddee5095b6aed404d1ecdc8a88226fb/refdef-0.4.0-py3-none-any.whl", hash = "sha256:dbb06914dabe736f06ea70ce476c050d7ea5af0f6990321a047c5c52d5f59623", size = 22680, upload-time = "2026-11-24T15:09:51.175Z" },
+    { url = "https://files.pythonhosted.org/packages/44/55/333f090dccbece1b9542cd7f7720c0bca9d5b833aa16e61112871712aa98/refdef-0.5.0-py3-none-any.whl", hash = "sha256:20bc4cf6500d77a26a06a5d71b61654bfd06a4aad6d075203b85c9b17f419cc6", size = 22736, upload-time = "2026-12-15T08:30:29.715Z" },
 ]
 
 [[package]]
