@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+## 0.10.0 (2026-12-15)
+
 - `check` takes a `System` and reports `DANGLING_KEY` (a key that names nothing) and `UNKNOWN_TERMINAL` (a terminal the occurrence does not hold); `IssueCode` has twelve members. The guide page `system.md` and the design section 3.7 describe the system layer.
 - `elecdef.system` gains `AspectNode`, `Placement`, `Supply`, `SupplyRail` and `System`: the six collections are sets in canonical order (a repeated key is a `TypeError`), and nine lookups (`occurrence`, `node`, `rail`, `aspect`, `conductor`, `placement`, `supply`, `children`, `conductors_at`) read indexes built once.
 - `elecdef.system` gains `TerminalRef`, `Container`, `Occurrence`, `Node` and `Conductor`. `Terminal`'s four fields carry a definition; `Occurrence.installed` defaults to True.
