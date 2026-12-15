@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+## 0.10.1 (2026-12-15)
+
 - elecdef depends on refdef 0.5.0, exact pin.
 
 ## 0.10.0 (2026-12-15)
