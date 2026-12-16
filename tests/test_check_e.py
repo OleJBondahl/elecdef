@@ -51,6 +51,7 @@ CODES = {
     "AMBIGUOUS_RATING",
     "DANGLING_KEY",
     "UNKNOWN_TERMINAL",
+    "NOT_POSITIVE",
 }
 PICK_CODES = {IssueCode.NO_RATING, IssueCode.AMBIGUOUS_RATING}
 STEMS = {
@@ -66,6 +67,7 @@ STEMS = {
     "pick_ambiguous": IssueCode.AMBIGUOUS_RATING,
     "dangling_key": IssueCode.DANGLING_KEY,
     "unknown_terminal": IssueCode.UNKNOWN_TERMINAL,
+    "not_positive": IssueCode.NOT_POSITIVE,
 }
 COIL = Coil(CoilKind.DC, voltage=(Range(Role.RATED, nom=U.V(24)),))
 CONTACT = Contact(ContactForm.MAKE)
@@ -118,13 +120,13 @@ def _codes(issues: tuple[Issue, ...]) -> set[IssueCode]:
     return {issue.code for issue in issues}
 
 
-def test_issue_code_is_exactly_the_ten() -> None:
-    """IssueCode has exactly the twelve codes."""
+def test_issue_code_is_exactly_the_thirteen() -> None:
+    """IssueCode has exactly the thirteen codes."""
     assert {code.name for code in IssueCode} == CODES
 
 
 def test_every_code_has_a_fixture_named_for_it() -> None:
-    """The fixtures cover all twelve codes and each reports only the code its name gives."""
+    """The fixtures cover all thirteen codes and each reports only the code its name gives."""
     seen: set[IssueCode] = set()
     for path, issues, _via in _fixtures():
         assert issues, path.name

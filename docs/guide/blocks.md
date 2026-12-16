@@ -28,6 +28,19 @@ assert screw_m3.technology is Technology.SCREW
 assert SCREW.torque is None
 ```
 
+`clamping_units` is the number of clamping units at that place, one when unfilled; `conductors_per_clamp` is the conductors each unit takes. A terminal block states one `Connection` per side, so a four-point terminal states 2 on each side and a one-in, three-out distribution terminal states 1 and 3.
+
+```python
+from elecdef import Connection, TerminalBlock, check
+from elecdef.connections import SCREW
+
+four_point = TerminalBlock(sides=(Connection(clamping_units=2), Connection(clamping_units=2)))
+distribution = TerminalBlock(sides=(Connection(clamping_units=1), Connection(clamping_units=3)))
+assert [side.clamping_units for side in distribution.sides] == [1, 3]
+assert SCREW.clamping_units is None
+assert check(four_point) == ()
+```
+
 ## Body
 
 `Body` holds the outer shape: three lengths, a protection code, temperature ranges and the mounting.

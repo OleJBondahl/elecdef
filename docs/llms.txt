@@ -25,7 +25,7 @@ Product: a maker's part number, manufacturer, optional name and the one block it
 check: the content issues of a block, or of a Product's block, as a tuple of Issue; it never raises for them.
 Body: the outer shape of a thing: width, height, depth, protection code, temperatures and mounting.
 Rating: voltages, currents per condition, thermal current, power loss, frequency, overvoltage category and pollution degree of a thing.
-Connection: how a conductor attaches: technology, conductor ranges, strip length, torque, screw, pitch and material.
+Connection: how a conductor attaches: technology, conductor ranges, clamping units, strip length, torque, screw, pitch and material.
 Contact: one contact: form, features, switching ratings and limiting voltage per condition, number and scheme; its terminals and links are read from them.
 Coil: a coil: kind, voltage, pick-up and drop-out, power, suppression; its A1 and A2 terminals are read from kind and suppression.
 Relay: a coil and contacts numbered 1..n on every read; the timer scheme when its kind is TIMER.
@@ -200,7 +200,7 @@ E12. A Connection belongs to the terminals a block owns itself: Coil, Contact, S
 E13. elecdef.connections ships technology-only leaves with every range unfilled; vendor figures (torque, strip length, conductor ranges) never ship.
 E14. Data tables are generated Python modules whose rows carry no origin, and a row ships only when the generator's input file, which records each row's origin (an open source, a maker's datasheet or a measurement) and its confirmation status, marks it confirmed.
 E15. Product(mpn, manufacturer, block, name) is the one identity envelope; the library holds no supplier, price, footprint, class letter or description field.
-E16. check reports exactly the content issues the design names: an end below another, a repeated marking, a marking outside the character set, a link naming no terminal, a rest state on a link that is not switched, a rest state its terminal roles contradict, a figure a block kind needs and lacks, a class outside the catalogue; IssueCode has these eight codes (END_ORDER, DUPLICATE_MARKING, BAD_MARKING, DANGLING_LINK, STRAY_REST_STATE, CONFLICTING_REST_STATE, MISSING_FIGURE, UNKNOWN_CLASS) the two that pick returns (NO_RATING, AMBIGUOUS_RATING) and the two that check reports of a system (DANGLING_KEY, UNKNOWN_TERMINAL), twelve in all.
+E16. check reports exactly the content issues the design names: an end below another, a repeated marking, a marking outside the character set, a link naming no terminal, a rest state on a link that is not switched, a rest state its terminal roles contradict, a figure a block kind needs and lacks, a class outside the catalogue, a count not above zero (conductors_per_clamp, clamping_units); IssueCode has these nine codes (END_ORDER, DUPLICATE_MARKING, BAD_MARKING, DANGLING_LINK, STRAY_REST_STATE, CONFLICTING_REST_STATE, MISSING_FIGURE, UNKNOWN_CLASS, NOT_POSITIVE) the two that pick returns (NO_RATING, AMBIGUOUS_RATING) and the two that check reports of a system (DANGLING_KEY, UNKNOWN_TERMINAL), thirteen in all.
 E17. A block names its symbol by Symbol(key, version) and holds nothing else of it.
 E18. For F15, Quantity is the only numeric value type, and in v1 it defines comparison dunders only; no surface class defines an arithmetic or bitwise dunder.
 E19. Coverage never falls below 95 % per module, and ty check passes.

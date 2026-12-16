@@ -4,7 +4,7 @@ from dataclasses import MISSING, fields, replace
 
 import pytest
 
-from elecdef import Range, Role, connections
+from elecdef import IssueCode, Range, Role, TerminalBlock, check, connections
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
 from elecdef._body import Body
 from elecdef._connection import Connection
@@ -103,3 +103,37 @@ def test_symbol_accepts_a_key_and_a_version():
 def test_symbol_refuses_other_types(key, version):
     with pytest.raises(TypeError):
         Symbol(key, version)
+
+
+def test_clamping_units_defaults_to_unfilled():
+    assert Connection().clamping_units is None
+    assert check(Connection()) == ()
+
+
+def test_clamping_units_valid_value_reports_nothing():
+    assert Connection(clamping_units=2).clamping_units == 2
+    assert check(Connection(clamping_units=2)) == ()
+
+
+@pytest.mark.parametrize("units", [0, -1])
+def test_clamping_units_not_positive_is_an_issue_not_an_exception(units):
+    issues = check(Connection(clamping_units=units))
+    assert [(i.code, i.subject) for i in issues] == [(IssueCode.NOT_POSITIVE, "clamping_units")]
+
+
+def test_clamping_units_on_a_terminal_block_side_names_its_path():
+    block = TerminalBlock(sides=(Connection(clamping_units=1), Connection(clamping_units=0)))
+    assert [i.subject for i in check(block)] == ["sides[1].clamping_units"]
+
+
+def test_clamping_units_refuses_a_bool():
+    with pytest.raises(TypeError):
+        Connection(clamping_units=True)
+
+
+@pytest.mark.parametrize("units", [0, -2])
+def test_conductors_per_clamp_not_positive_is_an_issue(units):
+    issues = check(Connection(conductors_per_clamp=units))
+    expected = [(IssueCode.NOT_POSITIVE, "conductors_per_clamp")]
+    assert [(i.code, i.subject) for i in issues] == expected
+    assert check(Connection(conductors_per_clamp=1)) == ()

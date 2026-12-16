@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- `Connection.clamping_units` is the number of clamping units of the connection at its place (unfilled means one); a terminal block states one `Connection` per side, so it is the units on that side. `conductors_per_clamp` stays the conductors each unit takes. `check` reports a zero or negative `clamping_units` or `conductors_per_clamp` as the new code `IssueCode.NOT_POSITIVE`; `IssueCode` has thirteen members.
+
 ## 0.10.1 (2026-12-15)
 
 - elecdef depends on refdef 0.5.0, exact pin.

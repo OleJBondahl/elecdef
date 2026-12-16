@@ -10,6 +10,7 @@ from elecdef._checkterminals import (
     rest_state_issues,
 )
 from elecdef._checkwalk import join, walk
+from elecdef._connection import Connection
 from elecdef._issue import Issue, IssueCode
 from elecdef._product import Product
 from elecdef._range import Range
@@ -18,6 +19,20 @@ from elecdef._system import System
 __all__ = ["check"]
 
 _ORDER = (("min", "nom"), ("min", "typ"), ("min", "max"), ("nom", "max"), ("typ", "max"))
+
+
+def _connection_issues(path: str, block: Connection) -> list[Issue]:
+    """NOT_POSITIVE for a conductors_per_clamp or clamping_units that is set and not above 0."""
+    found = []
+    counts = {
+        "conductors_per_clamp": block.conductors_per_clamp,
+        "clamping_units": block.clamping_units,
+    }
+    for name, value in counts.items():
+        if value is not None and value <= 0:
+            message = f"{name} is {value}, not above 0"
+            found.append(Issue(IssueCode.NOT_POSITIVE, message, join(path, name)))
+    return found
 
 
 def _range_issues(path: str, item: Range) -> list[Issue]:
@@ -41,6 +56,8 @@ def _block_issues(path: str, block: Block, *, product: bool) -> list[Issue]:
         found.append(Issue(IssueCode.UNKNOWN_CLASS, message, path or "block"))
     found += marking_issues(path, block) + link_issues(path, block)
     found += rest_state_issues(path, block) + conflicting_rest_issues(path, block)
+    if isinstance(block, Connection):
+        found += _connection_issues(path, block)
     if product:
         found.extend(
             Issue(IssueCode.MISSING_FIGURE, f"{name} is needed and unfilled", join(path, name))

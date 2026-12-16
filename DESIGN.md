@@ -125,8 +125,8 @@ footprint, class letter) and never copies a block value out of it.
 `check(block | product | system) -> tuple[Issue, ...]` reports content problems as values: an end below
 another, a marking that repeats, a marking outside the character set, a link naming no terminal, a
 rest state on a link that is not switched, a rest state its terminal roles contradict, a
-block kind missing a figure it needs, a class outside the catalogue. An `Issue` is `(code:
-IssueCode, message, subject)`. `IssueCode` has twelve members: the eight that `check` reports of a block, the
+block kind missing a figure it needs, a class outside the catalogue, a count not above zero (`conductors_per_clamp`, `clamping_units`). An `Issue` is `(code:
+IssueCode, message, subject)`. `IssueCode` has thirteen members: the nine that `check` reports of a block, the
 two that `pick` returns (`NO_RATING`, `AMBIGUOUS_RATING`) and the two that `check` reports of a
 system (`DANGLING_KEY`, `UNKNOWN_TERMINAL`). A malformed call (a wrong type, a wrong
 kind, two conditions of one kind in an `At`) raises `TypeError`; content never does.
