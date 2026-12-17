@@ -108,7 +108,7 @@ wheels = [
 
 [[package]]
 name = "elecdef"
-version = "0.11.0"
+version = "0.11.1"
 source = { editable = "." }
 dependencies = [
     { name = "refdef" },
@@ -126,7 +126,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "refdef", specifier = "==0.5.0" }]
+requires-dist = [{ name = "refdef", specifier = "==0.5.1" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -416,11 +416,11 @@ wheels = [
 
 [[package]]
 name = "refdef"
-version = "0.5.0"
+version = "0.5.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/57/22/612fa2f7b5fb1219fc35e7ecb091f97e3e0ec8d0f575346edc5f78ae2b6c/refdef-0.5.0.tar.gz", hash = "sha256:628c59a2c272d6c21ab1c77e544ed217d9579e84d48e541abdd391f22b7d0395", size = 133242, upload-time = "2026-12-15T08:30:30.863Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b3/c2/11d570f193f9b3f4b17d488cd8b1e473ad3bd38ed3742c91f2a4fdeafb37/refdef-0.5.1.tar.gz", hash = "sha256:7a7f869aad3a5eea23641d1dd7e2fed4c8ac474b668a46615421386eb25a82c3", size = 133639, upload-time = "2026-12-17T17:40:32.681Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/44/55/333f090dccbece1b9542cd7f7720c0bca9d5b833aa16e61112871712aa98/refdef-0.5.0-py3-none-any.whl", hash = "sha256:20bc4cf6500d77a26a06a5d71b61654bfd06a4aad6d075203b85c9b17f419cc6", size = 22736, upload-time = "2026-12-15T08:30:29.715Z" },
+    { url = "https://files.pythonhosted.org/packages/63/e2/40872e70bcdda31037e59fef8edeaff51a0792dc87f6626777d47cf704f0/refdef-0.5.1-py3-none-any.whl", hash = "sha256:7d5bd3426f744e7b8a5eb07ac5c28d1b31fdcb8c1625454c4cae06a13d0045b4", size = 22857, upload-time = "2026-12-17T17:40:31.638Z" },
 ]
 
 [[package]]

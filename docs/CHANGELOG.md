@@ -5,6 +5,12 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+## 0.11.1 (2026-12-17)
+
+## 0.11.1 (2026-12-17)
+
+- Requires refdef 0.5.1 (was 0.5.0).
+
 ## 0.11.0 (2026-12-16)
 
 - `Connection.clamping_units` is the number of clamping units of the connection at its place (unfilled means one); a terminal block states one `Connection` per side, so it is the units on that side. `conductors_per_clamp` stays the conductors each unit takes. `check` reports a zero or negative `clamping_units` or `conductors_per_clamp` as the new code `IssueCode.NOT_POSITIVE`; `IssueCode` has thirteen members.
