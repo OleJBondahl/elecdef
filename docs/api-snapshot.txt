@@ -26,6 +26,7 @@ class Connection(technology: 'Technology | None' = None, conductor: 'Ranges' = (
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
+    field clamping_units: The clamping units of this connection at its place; unfilled means one.
 
 class Contact(form: 'ContactForm | None' = None, features: 'frozenset[ContactFeature]' = <factory>, switching: 'Ranges' = (), voltage: 'Ranges' = (), min_load_voltage: 'Range | None' = None, min_load_current: 'Range | None' = None, material: 'ContactMaterial | None' = None, mechanical_life: 'int | None' = None, electrical_life: 'int | None' = None, connection: 'Connection | None' = None, number: 'int | None' = None, scheme: 'Marking | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
     One contact: form, ratings per condition, and the terminals computed from number and scheme.
@@ -392,6 +393,10 @@ class Terminal(marking: 'str', role: 'TerminalRole', side: 'Side | None' = None,
     One terminal: its marking, role, side and the alternate markings it may carry.
 
     The alternates are a set: stored in sorted order, so two orders are one terminal.
+    field marking: The printed marking that names this connection point on its block.
+    field role: What the connection point does in its block.
+    field side: Which of the block's two sides the point is on; None means the block has one side.
+    field alternates: The other markings that name the same point.
 
 class TerminalRole
     What a terminal does in its part.
@@ -596,54 +601,106 @@ class Port(kind: 'PortKind', count: 'int' = 1, connector: 'Connector | None' = N
 ## elecdef.system
 class AspectNode(key: 'Key', *, aspect: 'Aspect', label: 'str') -> 'None'
     A node of one view of the system: its key is a prefix of its items' keys.
+    field key: The aspect node's identity, a prefix of its items' keys.
+    field aspect: Which view of the system the node is.
+    field label: The words a reader sees for the node.
 
 class AspectRef(key: 'Key') -> 'None'
     A reference to an aspect node.
+    field key: The key of the element this reference names.
 
 class Conductor(key: 'Key', *, a: 'TerminalRef', b: 'TerminalRef', kind: 'ConductorType', carrier: 'Key | None' = None) -> 'None'
     A conductor between two terminals; it has no direction.
+    field key: The conductor's identity.
+    field a: One end of the conductor.
+    field b: The other end.
+    field kind: What construction of conductor it is.
+    field carrier: The cable occurrence that holds a core.
 
 class ConductorType
     What construction of conductor a conductor is.
 
 class Container(*, role: 'ContainerRole', interface: 'tuple[Terminal, ...]' = ()) -> 'None'
     A structural level of the system and its boundary terminals.
+    field role: The structural level the container stands for.
+    field interface: The boundary terminals of a container; the only home of an interface.
 
 class ContainerRole
     The structural level a container stands for.
 
 class Key(segments: 'tuple[str, ...]') -> 'None'
     An element's place in the structure: one or more text segments, outermost first.
+    field segments: The text segments of the key, outermost first.
 
 class Node(key: 'Key', *, terminals: 'tuple[TerminalRef, ...]' = (), rail: 'RailRef | None' = None) -> 'None'
     The terminals the engineer declares to be one electrical node.
+    field key: The node's identity.
+    field terminals: The terminals the engineer declares to be one electrical node.
+    field rail: The supply rail this node is, if any.
 
 class NodeRef(key: 'Key') -> 'None'
     A reference to a node.
+    field key: The key of the element this reference names.
 
 class NotSupported
     A concept the library reserves but does not build; its message is the concept's name.
 
 class Occurrence(key: 'Key', *, of: 'Product | Block | Container', designation: 'Designation | None' = None, installed: 'bool' = True) -> 'None'
     One use of a product, a block or a container at a place in the system.
+    field key: The occurrence's place in the structure path.
+    field of: The type this occurrence is an instance of, or the container it is.
+    field designation: The reference designation the occurrence carries.
+    field installed: Whether the occurrence is built into the system, or only drawn.
 
 class OccurrenceRef(key: 'Key') -> 'None'
     A reference to an occurrence.
+    field key: The key of the element this reference names.
 
 class Placement(key: 'Key', *, occurrence: 'OccurrenceRef', aspect: 'AspectRef') -> 'None'
     An occurrence placed in an aspect node.
+    field key: Placement is a keyed entity.
+    field occurrence: The occurrence that is placed.
+    field aspect: The aspect node it is placed in.
 
 class RailRef(key: 'Key') -> 'None'
     A reference to a supply rail.
+    field key: The key of the element this reference names.
 
 class Supply(key: 'Key', *, current: 'Current', rails: 'tuple[SupplyRail, ...]' = (), at: 'Key | None' = None, terminals: 'tuple[TerminalRef, ...]' = ()) -> 'None'
     A supply: its current kind, its rails, where it enters and the terminals that carry it.
+    field key: The supply's identity.
+    field current: Whether the supply is alternating or direct.
+    field rails: The rails the supply provides.
+    field at: Where the supply enters the system.
+    field terminals: The terminals that carry the supply in.
 
 class SupplyRail(key: 'Key', *, name: 'str', voltage: 'Quantity', strips: 'tuple[Key, ...]' = ()) -> 'None'
     A rail of a supply: a reference target, so keyed.
+    field key: A rail is a reference target, so keyed.
+    field name: The rail's name as the engineer writes it (24 V, 0 V).
+    field voltage: The nominal voltage of the rail.
+    field strips: The terminal strips that make up the rail.
 
 class System(*, occurrences: 'tuple[Occurrence, ...]' = (), nodes: 'tuple[Node, ...]' = (), conductors: 'tuple[Conductor, ...]' = (), aspects: 'tuple[AspectNode, ...]' = (), placements: 'tuple[Placement, ...]' = (), supplies: 'tuple[Supply, ...]' = ()) -> 'None'
     A system: its occurrences, nodes, conductors, aspects, placements and supplies.
+    field occurrences: The occurrences of the system.
+    field nodes: The nodes the engineer declares.
+    field conductors: The conductors of the system.
+    field aspects: The aspect nodes of the views.
+    field placements: The occurrences placed in aspect nodes.
+    field supplies: The supplies of the system.
+    field _occurrences: Occurrences by key.
+    field _nodes: Nodes by key.
+    field _conductors: Conductors by key.
+    field _aspects: Aspect nodes by key.
+    field _placements: Placements by key.
+    field _supplies: Supplies by key.
+    field _rails: Supply rails by key.
+    field _children: The occurrences under a key.
+    field _at: The conductors at a terminal.
 
 class TerminalRef(*, at: 'OccurrenceRef', marking: 'str', side: 'Side | None' = None) -> 'None'
     A reference to one terminal of an occurrence, by its marking and side.
+    field at: The occurrence whose terminal is meant.
+    field marking: The marking of the terminal on that occurrence.
+    field side: Which side of a two-sided block; None only when the block has one side, exact.

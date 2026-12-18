@@ -40,10 +40,37 @@ def _head(name: str, obj: object) -> str:
     return f"{name}: {type(obj).__name__}"
 
 
+def _fields(obj: object) -> list[dataclasses.Field]:
+    """The fields of a dataclass name, none for any other name."""
+    if isinstance(obj, type) and dataclasses.is_dataclass(obj):
+        return list(dataclasses.fields(obj))
+    return []
+
+
 def _entry(name: str, obj: object) -> list[str]:
-    """A name's head, its docstring indented four spaces, and a blank line."""
+    """A name's head, its docstring and field definitions indented four spaces, a blank line."""
     doc = inspect.getdoc(obj if callable(obj) else type(obj)) or ""
-    return [_head(name, obj), *(f"    {line}".rstrip() for line in doc.splitlines()), ""]
+    defined = [
+        f"    field {item.name}: {item.metadata['definition']}"
+        for item in _fields(obj)
+        if "definition" in item.metadata
+    ]
+    return [_head(name, obj), *(f"    {line}".rstrip() for line in doc.splitlines()), *defined, ""]
+
+
+def undefined_fields(doors: tuple[str, ...]) -> tuple[str, ...]:
+    """Return `Class.field` for each dataclass field of `doors` with no definition, sorted."""
+    found: set[str] = set()
+    for door in doors:
+        module = importlib.import_module(door)
+        for name in module.__all__:
+            obj = getattr(module, name)
+            found |= {
+                f"{obj.__qualname__}.{item.name}"
+                for item in _fields(obj)
+                if "definition" not in item.metadata
+            }
+    return tuple(sorted(found))
 
 
 def render(doors: tuple[str, ...]) -> str:

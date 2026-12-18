@@ -1,16 +1,19 @@
-"""Command line: `python -m elecdef api` prints the public surface."""
+"""Command line: `api` prints the public surface; `undefined` lists fields with no definition."""
 
 import sys
 
-from elecdef._api import DOORS, render
+from elecdef._api import DOORS, render, undefined_fields
 
 
 def main(argv: list[str]) -> int:
-    """Run the one command, `api`; any other argument is a usage error (exit 2)."""
-    if argv != ["api"]:
-        sys.stderr.write("usage: python -m elecdef api\n")
+    """Run `api` or `undefined`; any other argument is a usage error (exit 2)."""
+    if argv == ["api"]:
+        sys.stdout.write(render(DOORS))
+    elif argv == ["undefined"]:
+        sys.stdout.write("".join(f"{name}\n" for name in undefined_fields(DOORS)))
+    else:
+        sys.stderr.write("usage: python -m elecdef api | undefined\n")
         return 2
-    sys.stdout.write(render(DOORS))
     return 0
 
 
