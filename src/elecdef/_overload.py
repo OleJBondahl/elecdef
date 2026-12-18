@@ -1,6 +1,6 @@
 """The Overload block: a motor protection relay whose terminals come from poles and auxiliaries."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from elecdef._block import Block, figure
@@ -11,6 +11,7 @@ from elecdef._numbering import _joined, _numbered
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range
+from elecdef._sysbase import meta
 from elecdef.terminals import Link, LinkKind, Marking, Terminal, contact_terminals
 from elecdef.vocab import ContactForm, Reset, TripClass
 
@@ -44,15 +45,58 @@ class Overload(Block):
 
     needs: ClassVar[tuple[str, ...]] = ("setting",)
 
-    poles: int | None = None
-    setting: Range | None = figure(Kind.CURRENT)
-    trip_class: TripClass | None = None
-    reset: Reset | None = None
-    phase_failure: bool = False
-    aux: tuple[Contact, ...] = ()
-    connection: Connection | None = None
-    body: Body | None = None
-    symbol: Symbol | None = None
+    poles: int | None = field(
+        default=None,
+        metadata=meta(
+            "The number of main poles, each with a line and a load terminal.",
+            "int from 1 to 9, or None",
+        ),
+    )
+    setting: Range | None = figure(
+        Kind.CURRENT,
+        about=meta(
+            "The adjustable current range within which the trip current is set.",
+            "Range of kind CURRENT, or None",
+        ),
+    )
+    trip_class: TripClass | None = field(
+        default=None,
+        metadata=meta(
+            "The class that fixes how long the relay takes to trip at a multiple of its setting.",
+            "TripClass, by name or None",
+        ),
+    )
+    reset: Reset | None = field(
+        default=None,
+        metadata=meta(
+            "How the relay is returned to service after a trip.", "Reset, by name or None"
+        ),
+    )
+    phase_failure: bool = field(
+        default=False,
+        metadata=meta("Whether the relay trips faster when a phase is lost.", "bool"),
+    )
+    aux: tuple[Contact, ...] = field(
+        default=(),
+        metadata=meta(
+            "The auxiliary contacts of the relay, such as its trip signal contacts.",
+            "Tuple of Contact, empty if none",
+        ),
+    )
+    connection: Connection | None = field(
+        default=None,
+        metadata=meta("How a conductor is attached to the relay terminals.", "Connection or None"),
+    )
+    body: Body | None = field(
+        default=None,
+        metadata=meta("The physical body of the relay.", "Body or None"),
+    )
+    symbol: Symbol | None = field(
+        default=None,
+        metadata=meta(
+            "The drawn symbol that stands for the relay.", "Symbol (key, version) or None"
+        ),
+    )
 
     def __post_init__(self) -> None:
         """Check the figures, then read the terminals once."""

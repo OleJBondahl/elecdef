@@ -1,6 +1,6 @@
 """The CircuitBreaker block: pole terminals as a fuse holder has them, then auxiliaries (AUX)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from elecdef._block import Block, figure
@@ -12,6 +12,7 @@ from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range
 from elecdef._rating import Rating
+from elecdef._sysbase import meta
 from elecdef.fuse import pole_terminals
 from elecdef.terminals import Link, Marking, Terminal
 from elecdef.vocab import TripCurve
@@ -28,17 +29,72 @@ class CircuitBreaker(Block):
 
     needs: ClassVar[tuple[str, ...]] = ("current", "curve")
 
-    poles: int | None = None
-    current: Range | None = figure(Kind.CURRENT)
-    curve: TripCurve | None = None
-    icn: Range | None = figure(Kind.CURRENT)
-    icu: Range | None = figure(Kind.CURRENT)
-    ics: Range | None = figure(Kind.CURRENT)
-    rating: Rating | None = None
-    aux: tuple[Contact, ...] = ()
-    connection: Connection | None = None
-    body: Body | None = None
-    symbol: Symbol | None = None
+    poles: int | None = field(
+        default=None,
+        metadata=meta(
+            "The number of poles, each with a line and a load terminal; None gives no terminals.",
+            "int of 1 or more, or None",
+        ),
+    )
+    current: Range | None = figure(
+        Kind.CURRENT,
+        about=meta("The rated current of the breaker.", "Range of kind CURRENT, or None"),
+    )
+    curve: TripCurve | None = field(
+        default=None,
+        metadata=meta(
+            "The instantaneous trip characteristic of the breaker, as a curve letter.",
+            "TripCurve, by name or None",
+        ),
+    )
+    icn: Range | None = figure(
+        Kind.CURRENT,
+        about=meta(
+            "The rated short-circuit capacity of the breaker, for household-type use.",
+            "Range of kind CURRENT, or None",
+        ),
+    )
+    icu: Range | None = figure(
+        Kind.CURRENT,
+        about=meta(
+            "The ultimate short-circuit breaking capacity, after which the breaker may be unfit.",
+            "Range of kind CURRENT, or None",
+        ),
+    )
+    ics: Range | None = figure(
+        Kind.CURRENT,
+        about=meta(
+            "The service short-circuit breaking capacity, after which the breaker stays fit.",
+            "Range of kind CURRENT, or None",
+        ),
+    )
+    rating: Rating | None = field(
+        default=None,
+        metadata=meta("The electrical ratings of the breaker.", "Rating or None"),
+    )
+    aux: tuple[Contact, ...] = field(
+        default=(),
+        metadata=meta(
+            "The auxiliary contacts of the breaker, numbered after the pole terminals.",
+            "Tuple of Contact, empty if none",
+        ),
+    )
+    connection: Connection | None = field(
+        default=None,
+        metadata=meta(
+            "How a conductor is attached to the breaker terminals.", "Connection or None"
+        ),
+    )
+    body: Body | None = field(
+        default=None,
+        metadata=meta("The physical body of the breaker.", "Body or None"),
+    )
+    symbol: Symbol | None = field(
+        default=None,
+        metadata=meta(
+            "The drawn symbol that stands for the breaker.", "Symbol (key, version) or None"
+        ),
+    )
 
     def __post_init__(self) -> None:
         """Check the figures, then read the terminals once so a bad pole count fails here."""

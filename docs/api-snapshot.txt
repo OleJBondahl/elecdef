@@ -16,6 +16,17 @@ class CircuitBreaker(poles: 'int | None' = None, current: 'Range | None' = None,
     A circuit breaker: current, trip curve and breaking capacities, pole terminals, auxiliaries.
 
     Terminals and links are computed per read, so `replace(breaker, poles=1)` leaves none stale.
+    field poles: The number of poles, each with a line and a load terminal; None gives no terminals.
+    field current: The rated current of the breaker.
+    field curve: The instantaneous trip characteristic of the breaker, as a curve letter.
+    field icn: The rated short-circuit capacity of the breaker, for household-type use.
+    field icu: The ultimate short-circuit breaking capacity, after which the breaker may be unfit.
+    field ics: The service short-circuit breaking capacity, after which the breaker stays fit.
+    field rating: The electrical ratings of the breaker.
+    field aux: The auxiliary contacts of the breaker, numbered after the pole terminals.
+    field connection: How a conductor is attached to the breaker terminals.
+    field body: The physical body of the breaker.
+    field symbol: The drawn symbol that stands for the breaker.
 
 class Coil(kind: 'CoilKind | None' = None, voltage: 'Ranges' = (), pick_up: 'Range | None' = None, drop_out: 'Range | None' = None, resistance: 'Range | None' = None, power: 'Ranges' = (), apparent_power: 'Ranges' = (), operate_time: 'Range | None' = None, release_time: 'Range | None' = None, suppression: 'Suppression | None' = None, connection: 'Connection | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
     One coil: kind, drive figures, suppression, and terminals computed from kind and suppression.
@@ -50,6 +61,16 @@ class Fuse(system: 'FuseSystem | None' = None, fuse_class: 'FuseClass | None' = 
     A fuse: system, class, current, voltage, breaking capacity, i2t and its two terminals.
 
     The terminals are `1` (LINE) and `2` (LOAD), joined by a protective link.
+    field system: The construction system the fuse belongs to.
+    field fuse_class: The operating class of the fuse, which fixes the range of currents it breaks.
+    field current: The rated current of the fuse.
+    field voltage: The rated voltages of the fuse, one entry per supply condition.
+    field breaking_capacity: The highest prospective currents the fuse can break, one entry per condition.
+    field speed: How fast the fuse element melts under overcurrent, as a speed letter.
+    field indicator: Whether the fuse shows by an indicator that its element has blown.
+    field connection: How a conductor is attached to the fuse terminals.
+    field symbol: The drawn symbol that stands for the fuse.
+    field i2t: The let-through energy integral of the fuse, a measure of its thermal withstand.
 
 class Issue(code: 'IssueCode', message: 'str', subject: 'str') -> 'None'
     One finding: a code, a message and the subject path it concerns, such as `coil.voltage`.
@@ -61,6 +82,15 @@ class Overload(poles: 'int | None' = None, setting: 'Range | None' = None, trip_
     A motor overload relay: main terminals per pole, then auxiliaries numbered OVERLOAD.
 
     Terminals and links are computed per read, so `replace(overload, poles=2)` leaves none stale.
+    field poles: The number of main poles, each with a line and a load terminal.
+    field setting: The adjustable current range within which the trip current is set.
+    field trip_class: The class that fixes how long the relay takes to trip at a multiple of its setting.
+    field reset: How the relay is returned to service after a trip.
+    field phase_failure: Whether the relay trips faster when a phase is lost.
+    field aux: The auxiliary contacts of the relay, such as its trip signal contacts.
+    field connection: How a conductor is attached to the relay terminals.
+    field body: The physical body of the relay.
+    field symbol: The drawn symbol that stands for the relay.
 
 class Pick(found: 'Range | None' = None, issue: 'Issue | None' = None) -> 'None'
     The answer of `pick`: exactly one of the range found or the issue.
@@ -590,6 +620,14 @@ class Level(marking: 'str', potential: 'Potential', kind: 'LevelKind') -> 'None'
 ## elecdef.fuse
 class FuseHolder(system: 'FuseSystem | None' = None, poles: 'int | None' = None, disconnect: 'bool' = False, indicator: 'bool' = False, rating: 'Rating | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A fuse holder: terminals `2p-1` and `2p` per pole, each pole joined by a protective link.
+    field system: The construction system of the fuses this holder takes.
+    field poles: The number of poles, each with a line and a load terminal; None gives no terminals.
+    field disconnect: Whether the holder can isolate the circuit as a disconnector.
+    field indicator: Whether the holder signals that a fuse in it has blown.
+    field rating: The electrical ratings of the holder.
+    field connection: How a conductor is attached to the holder terminals.
+    field body: The physical body of the holder.
+    field symbol: The drawn symbol that stands for the holder.
 
 ## elecdef.conductor
 class ConductorProduct(material: 'ConductorMaterial | None' = None, conductor_class: 'ConductorClass | None' = None, area: 'Quantity | None' = None, gauge: 'Quantity | None' = None, insulation: 'Insulation | None' = None, max_temperature: 'Quantity | None' = None, colour: 'tuple[Colour, ...]' = (), voltage_u0: 'Quantity | None' = None, voltage_u: 'Quantity | None' = None) -> 'None'

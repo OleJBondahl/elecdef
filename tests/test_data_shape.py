@@ -446,7 +446,7 @@ def test_d26_a_foreign_enum_in_at():
 
 # D24: a field is defined when its `field(metadata=...)` carries a `definition`. Fields without
 # one today; a ceiling that only falls (the definitions land later).
-D24_UNDEFINED = 180
+D24_UNDEFINED = 142
 
 
 def undefined_fields(classes: list[shape.Dataclass] | None = None) -> int:
