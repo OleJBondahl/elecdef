@@ -50,7 +50,16 @@ class Connection(technology: 'Technology | None' = None, conductor: 'Ranges' = (
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
+    field technology: The termination technology of the connection, such as screw or spring clamp.
+    field conductor: The conductor cross-sections the connection accepts.
+    field conductor_awg: The conductor sizes the connection accepts, in wire gauge.
+    field conductors_per_clamp: How many conductors one clamping point takes.
     field clamping_units: The clamping units of this connection at its place; unfilled means one.
+    field strip_length: The length of insulation removed from the conductor end.
+    field torque: The tightening torque of the clamping screw.
+    field screw: The size of the clamping screw.
+    field pitch: The distance between adjacent connection points.
+    field material: The conductor material the connection is made for.
 
 class Contact(form: 'ContactForm | None' = None, features: 'frozenset[ContactFeature]' = <factory>, switching: 'Ranges' = (), voltage: 'Ranges' = (), min_load_voltage: 'Range | None' = None, min_load_current: 'Range | None' = None, material: 'ContactMaterial | None' = None, mechanical_life: 'int | None' = None, electrical_life: 'int | None' = None, connection: 'Connection | None' = None, number: 'int | None' = None, scheme: 'Marking | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
     One contact: form, ratings per condition, and the terminals computed from number and scheme.
@@ -198,6 +207,16 @@ class TerminalBlock(kind: 'LevelKind | None' = None, levels: 'tuple[Level, ...]'
     A terminal block: its levels, the connection on each side and its mounting.
 
     Terminals are computed from the levels on every read.
+    field kind: What the block as a whole is, by its levels' kind.
+    field levels: The levels of the block, each a conducting path with its own terminals, in order.
+    field sides: How a conductor is attached on each side of the block.
+    field cross_section: The largest conductor cross-section the block is rated for.
+    field short_time_current: The short-time withstand current the block carries.
+    field width: The width of the block along the mounting rail.
+    field rail: The type of mounting rail the block is fixed on.
+    field rating: The rated voltage and current of the block.
+    field body: The physical enclosure and outline of the block.
+    field symbol: The graphical symbol that stands for the block.
 
 class Unit
     A unit of one kind with an exact factor to the base unit; `U.V(24)` builds a Quantity.
@@ -461,6 +480,9 @@ class ContactCircuit(common: 'Terminal', throw: 'Terminal', closed_at_rest: 'boo
 
 class Link(markings: 'tuple[str, ...]', kind: 'LinkKind', closed_at_rest: 'bool | None' = None) -> 'None'
     A join between the two terminals in `markings`; `closed_at_rest` is for a switched link.
+    field markings: The markings of the two terminals the link joins.
+    field kind: How the two terminals are joined: conductive, switched or protective.
+    field closed_at_rest: For a switched link, whether the contact is closed in its rest state.
 
 class LinkKind
     How two terminals of a part are joined.
@@ -665,6 +687,9 @@ TRIP_TIMES: tuple
 ## elecdef.terminal_block
 class Level(marking: 'str', potential: 'Potential', kind: 'LevelKind') -> 'None'
     One level of a terminal: its marking, the potential it carries and its kind.
+    field marking: The printed marking that names this level's terminal.
+    field potential: The potential the level carries, such as a phase, neutral or earth.
+    field kind: What the level is: a plain feed-through, a fuse or a disconnect.
 
 ## elecdef.fuse
 class FuseHolder(system: 'FuseSystem | None' = None, poles: 'int | None' = None, disconnect: 'bool' = False, indicator: 'bool' = False, rating: 'Rating | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'

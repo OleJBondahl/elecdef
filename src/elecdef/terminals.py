@@ -115,9 +115,24 @@ class Terminal:
 class Link:
     """A join between the two terminals in `markings`; `closed_at_rest` is for a switched link."""
 
-    markings: tuple[str, ...]
-    kind: LinkKind
-    closed_at_rest: bool | None = None
+    markings: tuple[str, ...] = field(
+        metadata=meta(
+            "The markings of the two terminals the link joins.", "tuple of exactly two str"
+        )
+    )
+    kind: LinkKind = field(
+        metadata=meta(
+            "How the two terminals are joined: conductive, switched or protective.",
+            "LinkKind, by name",
+        )
+    )
+    closed_at_rest: bool | None = field(
+        default=None,
+        metadata=meta(
+            "For a switched link, whether the contact is closed in its rest state.",
+            "bool or None",
+        ),
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type, and markings that are not exactly two."""

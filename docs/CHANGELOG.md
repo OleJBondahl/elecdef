@@ -10,6 +10,7 @@ Every change to the public surface gets a line under Unreleased until the releas
 - The cable doors (`cable`, `conductor`, `connector`) define their 45 bare fields: what each cable, core, colour, conductor and connector field means and its value domain.
 - The protection doors (`fuse`, `CircuitBreaker`, `Overload`) define their 38 bare fields: what each rating and characteristic field means and its value domain.
 - The switching doors (`Relay`, `Contactor`, `Coil`, `Contact`, `Pole`, `ContactCircuit`) define their 49 bare fields: what each coil, contact and pole field means and its value domain.
+- The terminal doors (`terminal_block`, `Link`, `Connection`) define their 25 bare fields: what each level, terminal block, link and connection field means and its value domain.
 
 ## 0.11.1 (2026-12-17)
 

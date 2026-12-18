@@ -1,6 +1,6 @@
 """The TerminalBlock block and its Level: a terminal's levels and the terminals they give."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import ClassVar
 
 from elecdef._block import Block, figure
@@ -11,6 +11,7 @@ from elecdef._product import Symbol
 from elecdef._quantity import Kind, Quantity
 from elecdef._range import Range
 from elecdef._rating import Rating
+from elecdef._sysbase import meta
 from elecdef.terminals import Link, LinkKind, Side, Terminal, TerminalRole
 from elecdef.vocab import LevelKind, MountingRail, Potential
 
@@ -28,9 +29,20 @@ _ROLE = {
 class Level:
     """One level of a terminal: its marking, the potential it carries and its kind."""
 
-    marking: str
-    potential: Potential
-    kind: LevelKind
+    marking: str = field(
+        metadata=meta("The printed marking that names this level's terminal.", "str, non-empty")
+    )
+    potential: Potential = field(
+        metadata=meta(
+            "The potential the level carries, such as a phase, neutral or earth.",
+            "Potential, by name",
+        )
+    )
+    kind: LevelKind = field(
+        metadata=meta(
+            "What the level is: a plain feed-through, a fuse or a disconnect.", "LevelKind, by name"
+        )
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type."""
@@ -64,16 +76,59 @@ class TerminalBlock(Block):
 
     needs: ClassVar[tuple[str, ...]] = ("levels",)
 
-    kind: LevelKind | None = None
-    levels: tuple[Level, ...] = ()
-    sides: tuple[Connection, ...] = ()
-    cross_section: Quantity | None = figure(Kind.AREA)
-    short_time_current: Range | None = figure(Kind.CURRENT)
-    width: Quantity | None = figure(Kind.LENGTH)
-    rail: MountingRail | None = None
-    rating: Rating | None = None
-    body: Body | None = None
-    symbol: Symbol | None = None
+    kind: LevelKind | None = field(
+        default=None,
+        metadata=meta("What the block as a whole is, by its levels' kind.", "LevelKind or None"),
+    )
+    levels: tuple[Level, ...] = field(
+        default=(),
+        metadata=meta(
+            "The levels of the block, each a conducting path with its own terminals, in order.",
+            "tuple of Level, in level order",
+        ),
+    )
+    sides: tuple[Connection, ...] = field(
+        default=(),
+        metadata=meta(
+            "How a conductor is attached on each side of the block.",
+            "tuple of Connection, one per side",
+        ),
+    )
+    cross_section: Quantity | None = figure(
+        Kind.AREA,
+        about=meta(
+            "The largest conductor cross-section the block is rated for.",
+            "Quantity of kind AREA, or None",
+        ),
+    )
+    short_time_current: Range | None = figure(
+        Kind.CURRENT,
+        about=meta(
+            "The short-time withstand current the block carries.", "Range of kind CURRENT, or None"
+        ),
+    )
+    width: Quantity | None = figure(
+        Kind.LENGTH,
+        about=meta(
+            "The width of the block along the mounting rail.", "Quantity of kind LENGTH, or None"
+        ),
+    )
+    rail: MountingRail | None = field(
+        default=None,
+        metadata=meta("The type of mounting rail the block is fixed on.", "MountingRail or None"),
+    )
+    rating: Rating | None = field(
+        default=None,
+        metadata=meta("The rated voltage and current of the block.", "Rating or None"),
+    )
+    body: Body | None = field(
+        default=None,
+        metadata=meta("The physical enclosure and outline of the block.", "Body or None"),
+    )
+    symbol: Symbol | None = field(
+        default=None,
+        metadata=meta("The graphical symbol that stands for the block.", "Symbol or None"),
+    )
 
     @property
     def terminals(self) -> tuple[Terminal, ...]:
