@@ -1,9 +1,10 @@
 """Issues as values: what `check` and `pick` report instead of raising."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 
 from elecdef._fields import check_fields
+from elecdef._sysbase import meta
 
 
 class IssueCode(Enum):
@@ -28,9 +29,15 @@ class IssueCode(Enum):
 class Issue:
     """One finding: a code, a message and the subject path it concerns, such as `coil.voltage`."""
 
-    code: IssueCode
-    message: str
-    subject: str
+    code: IssueCode = field(
+        metadata=meta("The kind of finding, from a closed set.", "IssueCode, by name")
+    )
+    message: str = field(metadata=meta("The finding stated in words.", "str"))
+    subject: str = field(
+        metadata=meta(
+            "The path of the part of the value the finding concerns.", "str, a dotted path"
+        )
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type."""

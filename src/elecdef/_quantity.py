@@ -2,11 +2,12 @@
 
 import decimal
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import Enum, auto
 
 from elecdef._fields import check_fields
+from elecdef._sysbase import meta
 
 
 class Kind(Enum):
@@ -111,8 +112,12 @@ class Unit(Enum):
 class Quantity:
     """A Decimal and its Unit; `==` compares as written, `same` and ordering in base units."""
 
-    value: Decimal
-    unit: Unit
+    value: Decimal = field(
+        metadata=meta("The number of the measure, exact as written.", "finite Decimal")
+    )
+    unit: Unit = field(
+        metadata=meta("The unit the number is stated in, which fixes the kind.", "Unit")
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type and a value that is not finite."""

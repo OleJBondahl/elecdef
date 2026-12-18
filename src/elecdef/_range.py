@@ -1,6 +1,6 @@
 """Datasheet figures: `Role`, `At`, `Range`, `Ranges` and the lookup `pick`."""
 
-from dataclasses import KW_ONLY, dataclass
+from dataclasses import KW_ONLY, dataclass, field
 from decimal import Decimal
 from enum import Enum, auto
 from fractions import Fraction
@@ -8,6 +8,7 @@ from fractions import Fraction
 from elecdef._fields import check_fields
 from elecdef._issue import Issue, IssueCode
 from elecdef._quantity import Kind, Quantity
+from elecdef._sysbase import meta
 
 __all__ = ["At", "Pick", "Range", "Ranges", "Role", "pick"]
 
@@ -38,7 +39,12 @@ def _order(key: Kind | type[Enum]) -> tuple[int, int | str]:
 class At:
     """The conditions a figure holds under, one per kind, in a canonical order."""
 
-    items: tuple[Quantity | Range | Enum, ...]
+    items: tuple[Quantity | Range | Enum, ...] = field(
+        metadata=meta(
+            "The conditions a figure holds under, such as a temperature or a supply voltage.",
+            "tuple of Quantity, Range or Enum, at most one per kind",
+        )
+    )
 
     def __init__(self, *conds: Quantity | Range | Enum) -> None:
         """Sort the conditions; a wrong type or two of one kind is a TypeError."""
@@ -72,13 +78,33 @@ class At:
 class Range:
     """A figure as a datasheet states it: a role, up to four ends, and its conditions."""
 
-    role: Role
+    role: Role = field(
+        metadata=meta(
+            "Whether the figure is a rating, a limit that is withstood, or a reference band.",
+            "Role, by name",
+        )
+    )
     _: KW_ONLY
-    min: Quantity | None = None
-    nom: Quantity | None = None
-    typ: Quantity | None = None
-    max: Quantity | None = None
-    at: At = At()
+    min: Quantity | None = field(
+        default=None,
+        metadata=meta("The lowest value of the figure.", "Quantity or None"),
+    )
+    nom: Quantity | None = field(
+        default=None,
+        metadata=meta("The nominal value of the figure.", "Quantity or None"),
+    )
+    typ: Quantity | None = field(
+        default=None,
+        metadata=meta("The typical value of the figure.", "Quantity or None"),
+    )
+    max: Quantity | None = field(
+        default=None,
+        metadata=meta("The highest value of the figure.", "Quantity or None"),
+    )
+    at: At = field(
+        default=At(),
+        metadata=meta("The conditions under which the figure holds.", "At; empty means any"),
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type, a missing end and ends of two kinds."""
@@ -147,8 +173,14 @@ Ranges = tuple[Range, ...]
 class Pick:
     """The answer of `pick`: exactly one of the range found or the issue."""
 
-    found: Range | None = None
-    issue: Issue | None = None
+    found: Range | None = field(
+        default=None,
+        metadata=meta("The one figure that matched the conditions asked.", "Range or None"),
+    )
+    issue: Issue | None = field(
+        default=None,
+        metadata=meta("The finding that says why no single figure matched.", "Issue or None"),
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type, and hold exactly one of `found` and `issue`."""

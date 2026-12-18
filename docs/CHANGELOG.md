@@ -11,6 +11,7 @@ Every change to the public surface gets a line under Unreleased until the releas
 - The protection doors (`fuse`, `CircuitBreaker`, `Overload`) define their 38 bare fields: what each rating and characteristic field means and its value domain.
 - The switching doors (`Relay`, `Contactor`, `Coil`, `Contact`, `Pole`, `ContactCircuit`) define their 49 bare fields: what each coil, contact and pole field means and its value domain.
 - The terminal doors (`terminal_block`, `Link`, `Connection`) define their 25 bare fields: what each level, terminal block, link and connection field means and its value domain.
+- The remaining doors (`PowerSupply`, `Rating`, `Range`, `Quantity`, `Product`, `Symbol`, `Device`, `Body`, `Computer`, `SupplyInput`, `Issue`) define their last 68 bare fields, so every field of the surface now has a definition and the undefined stock is 0.
 
 ## 0.11.1 (2026-12-17)
 

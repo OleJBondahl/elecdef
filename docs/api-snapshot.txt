@@ -1,6 +1,7 @@
 ## elecdef
 class At(*conds: 'Quantity | Range | Enum') -> 'None'
     The conditions a figure holds under, one per kind, in a canonical order.
+    field items: The conditions a figure holds under, such as a temperature or a supply voltage.
 
 class Block() -> 'None'
     The base of every block: it refuses a figure of the wrong kind at construction.
@@ -11,6 +12,12 @@ class Body(width: 'Quantity | None' = None, height: 'Quantity | None' = None, de
     The physical body of a part.
 
     Temperature rows tell operating (RATED) from storage (LIMITING) by their role.
+    field width: The outer extent across the front of the part.
+    field height: The outer extent from bottom to top of the part.
+    field depth: The outer extent from front to back of the part.
+    field ip: The degree of protection the enclosure gives against solids and water.
+    field temperature: The ambient temperature ranges: operating when RATED, storage when LIMITING.
+    field mounting: How the part is fixed in place.
 
 class CircuitBreaker(poles: 'int | None' = None, current: 'Range | None' = None, curve: 'TripCurve | None' = None, icn: 'Range | None' = None, icu: 'Range | None' = None, ics: 'Range | None' = None, rating: 'Rating | None' = None, aux: 'tuple[Contact, ...]' = (), connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A circuit breaker: current, trip curve and breaking capacities, pole terminals, auxiliaries.
@@ -102,6 +109,12 @@ class Device(terminals: 'tuple[Terminal, ...]' = (), links: 'tuple[Link, ...]' =
     A thing with no block of its own yet: its terminals and links are stored as given.
 
     Every field is unfilled by default.
+    field terminals: The connection points of the part, as given.
+    field links: The internal joins between terminals of the part, as given.
+    field rating: The electrical limits of the part as a whole.
+    field connection: How conductors are connected to the part.
+    field body: The physical body of the part.
+    field symbol: The drawn symbol the part is shown with.
 
 class Fuse(system: 'FuseSystem | None' = None, fuse_class: 'FuseClass | None' = None, current: 'Range | None' = None, voltage: 'Ranges' = (), breaking_capacity: 'Ranges' = (), speed: 'FuseSpeed | None' = None, indicator: 'bool' = False, connection: 'Connection | None' = None, symbol: 'Symbol | None' = None, i2t: 'Range | None' = None) -> 'None'
     A fuse: system, class, current, voltage, breaking capacity, i2t and its two terminals.
@@ -120,6 +133,9 @@ class Fuse(system: 'FuseSystem | None' = None, fuse_class: 'FuseClass | None' = 
 
 class Issue(code: 'IssueCode', message: 'str', subject: 'str') -> 'None'
     One finding: a code, a message and the subject path it concerns, such as `coil.voltage`.
+    field code: The kind of finding, from a closed set.
+    field message: The finding stated in words.
+    field subject: The path of the part of the value the finding concerns.
 
 class IssueCode
     The closed set of issue codes: `check` reports nine or two, `pick` two.
@@ -140,6 +156,8 @@ class Overload(poles: 'int | None' = None, setting: 'Range | None' = None, trip_
 
 class Pick(found: 'Range | None' = None, issue: 'Issue | None' = None) -> 'None'
     The answer of `pick`: exactly one of the range found or the issue.
+    field found: The one figure that matched the conditions asked.
+    field issue: The finding that says why no single figure matched.
 
 class PlcCard(supply: 'SupplyInput | None' = None, groups: 'tuple[ChannelGroup, ...]' = (), form: 'CardForm | None' = None, role: 'CardRole | None' = None, bus: 'Bus | None' = None, sil: 'Sil | None' = None, pl: 'Pl | None' = None, body: 'Body | None' = None) -> 'None'
     A PLC card: supply, groups of channels, form, role, bus and safety levels.
@@ -158,17 +176,45 @@ class PowerSupply(kind: 'PsuKind | None' = None, input: 'SupplyInput | None' = N
     A power supply: input, output figures and OK contact; the terminals are read on every access.
 
     Outputs: the first PLUS, the second MINUS, a further one PLUS; the OK contact is AUX 1.
+    field kind: The converter type of the supply.
+    field input: The supply the unit draws on its input side.
+    field markings: The markings of the output terminals; the second is the negative pole.
+    field output_voltage: The output voltage the unit delivers.
+    field output_current: The output current the unit delivers, one row per set of conditions.
+    field boost_current: The short-time output current above the continuous rating.
+    field hold_up: The time the output stays within limits after the input is lost.
+    field overload: How the output behaves when its current limit is exceeded.
+    field circuit_class: The limited-energy class of the output circuit.
+    field isolated: Whether the output is galvanically separated from the input.
+    field redundant: Whether the unit is built to run in parallel with another for redundancy.
+    field efficiency: The ratio of output power to input power, one row per set of conditions.
+    field ok_contact: The signalling contact that reports the output is within limits.
+    field connection: How conductors are connected to the unit.
+    field body: The physical body of the unit.
+    field symbol: The drawn symbol the unit is shown with.
 
 class Product(mpn: 'str', manufacturer: 'str', block: 'Block', name: 'str | None' = None) -> 'None'
     A maker's product: part number, manufacturer, optional name and the block it is.
 
     `check` reports the figures the block's kind needs only for a block inside a Product.
+    field mpn: The maker's part number that identifies the product.
+    field manufacturer: The maker of the product.
+    field block: The electrical description of what the product is.
+    field name: A descriptive name of the product.
 
 class Quantity(value: 'Decimal', unit: 'Unit') -> 'None'
     A Decimal and its Unit; `==` compares as written, `same` and ordering in base units.
+    field value: The number of the measure, exact as written.
+    field unit: The unit the number is stated in, which fixes the kind.
 
 class Range(role: 'Role', *, min: 'Quantity | None' = None, nom: 'Quantity | None' = None, typ: 'Quantity | None' = None, max: 'Quantity | None' = None, at: 'At' = At(items=())) -> 'None'
     A figure as a datasheet states it: a role, up to four ends, and its conditions.
+    field role: Whether the figure is a rating, a limit that is withstood, or a reference band.
+    field min: The lowest value of the figure.
+    field nom: The nominal value of the figure.
+    field typ: The typical value of the figure.
+    field max: The highest value of the figure.
+    field at: The conditions under which the figure holds.
 
 Ranges(iterable=(), /)
     Built-in immutable sequence.
@@ -182,6 +228,15 @@ class Rating(voltage: 'Ranges' = (), insulation_voltage: 'Range | None' = None, 
     A part's ratings: voltages, currents, thermal current, power loss, frequency, clearances.
 
     Every field is unfilled by default.
+    field voltage: The rated operational voltage, one row per set of conditions.
+    field insulation_voltage: The voltage the insulation is dimensioned for.
+    field impulse_voltage: The peak transient voltage the insulation withstands.
+    field thermal_current: The current the part carries without exceeding its temperature limit.
+    field frequency: The supply frequency the part is rated for.
+    field overvoltage_category: The class of transient overvoltage the part is designed to withstand.
+    field pollution_degree: The degree of conductive or humid pollution the insulation is designed for.
+    field current: The rated operational current, one row per set of conditions.
+    field power_loss: The power the part dissipates as heat.
 
 class Relay(kind: 'RelayKind | None' = None, coil: 'Coil | None' = None, contacts: 'tuple[Contact, ...]' = (), latching: 'bool' = False, force_guided: 'bool' = False, timer_function: 'TimerFunction | None' = None, body: 'Body | None' = None) -> 'None'
     A relay: a coil and contacts numbered 1..n on every read (the timer scheme for a timer).
@@ -202,6 +257,8 @@ class Symbol(key: 'str', version: 'int') -> 'None'
     A reference to a drawn symbol by key and version.
 
     Nothing else of the symbol is held here.
+    field key: The key that names the drawn symbol.
+    field version: The revision of the drawn symbol that is meant.
 
 class TerminalBlock(kind: 'LevelKind | None' = None, levels: 'tuple[Level, ...]' = (), sides: 'tuple[Connection, ...]' = (), cross_section: 'Quantity | None' = None, short_time_current: 'Range | None' = None, width: 'Quantity | None' = None, rail: 'MountingRail | None' = None, rating: 'Rating | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A terminal block: its levels, the connection on each side and its mounting.
@@ -540,6 +597,10 @@ class SupplyInput(voltage: 'Ranges' = (), current: 'Ranges' = (), terminals: 'tu
     What a powered thing draws: voltage and current per conditions, and its supply terminals.
 
     The terminals default to a plus and a minus; a connection is unfilled until a leaf states one.
+    field voltage: The supply voltage the part accepts, one row per set of conditions.
+    field current: The current the part draws from the supply, one row per set of conditions.
+    field terminals: The supply connection points; by default a plus and a minus.
+    field connection: How supply conductors are connected to the part.
 
 ## elecdef.plc
 class AnalogIo(span: 'Range | None' = None, bits: 'int | None' = None, wires: 'int | None' = None, rtd: 'RtdType | None' = None, thermocouple: 'ThermocoupleType | None' = None, accuracy: 'Ranges' = ()) -> 'None'
@@ -787,9 +848,16 @@ class Computer(supply: 'SupplyInput | None' = None, power: 'Range | None' = None
     A computer: the supply it draws, its power and its data ports.
 
     Terminals are the supply terminals, then one `<KIND><n>` per port instance, numbered per kind.
+    field supply: The supply the computer draws.
+    field power: The electrical power the computer takes.
+    field ports: The data ports; each instance adds one signal terminal.
+    field body: The physical body of the computer.
 
 class Port(kind: 'PortKind', count: 'int' = 1, connector: 'Connector | None' = None) -> 'None'
     A data port: its kind, how many there are and the connector it takes, if stated.
+    field kind: The type of data interface the port is.
+    field count: How many ports of this kind and connector there are.
+    field connector: The connector the port takes, when stated.
 
 ## elecdef.system
 class AspectNode(key: 'Key', *, aspect: 'Aspect', label: 'str') -> 'None'
