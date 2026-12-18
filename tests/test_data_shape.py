@@ -13,6 +13,7 @@ import family
 import pytest
 import shape
 from shape import assert_breaches
+from test_fields_e import UNDEFINED_STOCK
 
 from elecdef import At
 
@@ -444,11 +445,8 @@ def test_d26_a_foreign_enum_in_at():
     assert accepted is D26_FOREIGN_ENUM_ACCEPTED
 
 
-# D24: a field is defined when its `field(metadata=...)` carries a `definition`. Fields without
-# one today; a ceiling that only falls (the definitions land later).
-D24_UNDEFINED = 0
-
-
+# D24: a field is defined when its `field(metadata=...)` carries a `definition`; the ceiling on
+# fields without one is `UNDEFINED_STOCK`, which only falls.
 def undefined_fields(classes: list[shape.Dataclass] | None = None) -> int:
     """How many dataclass fields carry no `definition` in their metadata."""
     return sum(
@@ -460,7 +458,7 @@ def undefined_fields(classes: list[shape.Dataclass] | None = None) -> int:
 
 def test_d24_the_count_of_undefined_fields_only_falls():
     got = undefined_fields()
-    assert got == D24_UNDEFINED, f"D24: {got} undefined fields; the ceiling is {D24_UNDEFINED}"
+    assert got == UNDEFINED_STOCK, f"D24: {got} undefined fields; the ceiling is {UNDEFINED_STOCK}"
 
 
 def test_d24_can_fail():
