@@ -596,23 +596,58 @@ class ConductorProduct(material: 'ConductorMaterial | None' = None, conductor_cl
     One conductor: material, stranding class, cross-section, gauge, insulation and colour.
 
     It has no terminals; a product must fill the area.
+    field material: The metal the conductor is made of.
+    field conductor_class: The class of the conductor, which states how it is stranded and so how flexible.
+    field area: The nominal cross-sectional area of the conductor.
+    field gauge: The size of the conductor stated as a wire gauge number.
+    field insulation: The material of the insulation around the conductor.
+    field max_temperature: The highest conductor temperature allowed in continuous operation.
+    field colour: The colours of the insulation in print order.
+    field voltage_u0: The rated voltage between the conductor and earth.
+    field voltage_u: The rated voltage between this conductor and another conductor.
 
 ## elecdef.cable
 class Cable(conductor: 'ConductorProduct | None' = None, cores: 'tuple[Core, ...]' = (), screen: 'Screen | None' = None, armour: 'Armour | None' = None, outer_diameter: 'Quantity | None' = None, bend_radius_static: 'Range | None' = None, bend_radius_moving: 'Range | None' = None, sheath_material: 'SheathMaterial | None' = None, sheath_colour: 'Colour | None' = None, temperature: 'Ranges' = (), halogen_free: 'bool | None' = None, flame_retardant: 'bool | None' = None, voltage_u0: 'Quantity | None' = None, voltage_u: 'Quantity | None' = None, type_code: 'TypeCode | None' = None) -> 'None'
     A cable: its conductor, cores, screen, sheath and ratings.
 
     Terminals are computed on read: one per core, plus SH (role SCREEN) when a screen is set.
+    field conductor: The wire that every core has unless the core states its own.
+    field cores: The insulated conductors in the cable, each one a terminal of the cable.
+    field screen: The construction of the screen around the cores; any but NONE adds an SH terminal.
+    field armour: The mechanical protection layer applied over the cores, such as braid or wire.
+    field outer_diameter: The diameter of the finished cable over its sheath.
+    field bend_radius_static: The smallest radius the fixed cable may be bent to once installed.
+    field bend_radius_moving: The smallest radius the cable may be bent to while it is in repeated movement.
+    field sheath_material: The material of the outer sheath of the cable.
+    field sheath_colour: The colour of the outer sheath of the cable.
+    field temperature: The ambient temperature ranges in which the cable may be operated or handled.
+    field halogen_free: Whether the cable materials are free of halogens, so burning gives no halogen gas.
+    field flame_retardant: Whether the cable resists the spread of flame along it.
+    field voltage_u0: The rated voltage between a core and earth or screen.
+    field voltage_u: The rated voltage between two cores of the cable.
+    field type_code: The type designation that the maker or a designation scheme gives the cable.
 
 class Core(number: 'int | None' = None, colour: 'tuple[Colour, ...]' = (), pair: 'int | None' = None, role: 'CoreRole | None' = None, conductor: 'ConductorProduct | None' = None) -> 'None'
     One core of a cable: its number, colour code, pair, role and own conductor.
+    field number: The number printed on the core to tell it from the others.
+    field colour: The colours of the core insulation in print order; green-yellow alone is protective.
+    field pair: The number of the twisted pair or group of cores that this core belongs to.
+    field role: What the core does in the circuit it carries, such as signal or protective earth.
+    field conductor: The wire of this core, when it differs from the cable's common conductor.
 
 class CoreColour(colours: 'tuple[Colour, ...]' = (), number: 'int | None' = None, screen: 'bool' = False) -> 'None'
     What a core colour text states: its colours, its core number, or that it is a screen.
 
     `protective` is true for green-yellow alone. A screen is not a core: the caller handles it.
+    field colours: The insulation colours the code names, in the order the code gives them.
+    field number: The core number that follows the colours in the code, when there is one.
+    field screen: Whether the code names the screen of the cable and not a core.
+    field protective: Whether the colours are green-yellow alone, the colour of a protective conductor.
 
 class TypeCode(scheme: 'Scheme', text: 'str') -> 'None'
     A cable type designation: the scheme family and the text as printed.
+    field scheme: The designation family whose rules the type text follows.
+    field text: The cable type designation exactly as printed on the cable.
 
 core_colour(text: 'str') -> 'CoreColour | None'
     The colours of a core colour code (`BU`, `BKWH`, `GNYE`, `BK1`, `GNYE1`, `SH`), else None.
@@ -624,6 +659,16 @@ class Connector(family: 'ConnectorFamily | None' = None, coding: 'Coding | None'
     A connector: family, coding, poles, gender, locking and whether it is shielded.
 
     Terminals `1..poles` are computed on every read. Every field is unfilled by default.
+    field family: The connector series, which fixes the mating interface and the contact layout.
+    field coding: The keying that lets only matching connectors of one family be mated.
+    field poles: The number of contacts; each is a terminal numbered from 1.
+    field gender: Whether the connector is the plug side or the socket side of a mating pair.
+    field locking: The means that holds the mated connectors together.
+    field shielded: Whether the connector carries a screen connection, which adds an SH terminal.
+    field rating: The rated voltage, current and similar limits of the connector.
+    field connection: How a conductor is joined to the contacts, such as crimp, screw or solder.
+    field body: The physical housing of the connector: its outline and mounting.
+    field symbol: The graphical symbol that stands for the connector in a diagram.
 
 ## elecdef.computer
 class Computer(supply: 'SupplyInput | None' = None, power: 'Range | None' = None, ports: 'tuple[Port, ...]' = (), body: 'Body | None' = None) -> 'None'

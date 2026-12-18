@@ -7,6 +7,7 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 - `python -m elecdef api` prints the definition of each defined field under its class, and `python -m elecdef undefined` lists the fields that have none; a test holds that count (261) from rising.
 - The PLC doors (`plc`, `PlcCard`) define their 36 bare fields: what each channel and card field means and its value domain.
+- The cable doors (`cable`, `conductor`, `connector`) define their 45 bare fields: what each cable, core, colour, conductor and connector field means and its value domain.
 
 ## 0.11.1 (2026-12-17)
 

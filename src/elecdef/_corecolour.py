@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from elecdef._fields import check_fields
+from elecdef._sysbase import meta
 from elecdef.vocab import Colour
 
 _SCREEN = "SH"
@@ -17,10 +18,31 @@ class CoreColour:
     `protective` is true for green-yellow alone. A screen is not a core: the caller handles it.
     """
 
-    colours: tuple[Colour, ...] = ()
-    number: int | None = None
-    screen: bool = False
-    protective: bool = field(init=False)
+    colours: tuple[Colour, ...] = field(
+        default=(),
+        metadata=meta(
+            "The insulation colours the code names, in the order the code gives them.",
+            "tuple of Colour, or empty",
+        ),
+    )
+    number: int | None = field(
+        default=None,
+        metadata=meta(
+            "The core number that follows the colours in the code, when there is one.",
+            "int, positive, or None",
+        ),
+    )
+    screen: bool = field(
+        default=False,
+        metadata=meta("Whether the code names the screen of the cable and not a core.", "bool"),
+    )
+    protective: bool = field(
+        init=False,
+        metadata=meta(
+            "Whether the colours are green-yellow alone, the colour of a protective conductor.",
+            "bool, derived from colours",
+        ),
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type, then set `protective`: green-yellow alone."""
