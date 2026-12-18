@@ -69,6 +69,14 @@ class PlcCard(supply: 'SupplyInput | None' = None, groups: 'tuple[ChannelGroup, 
     A PLC card: supply, groups of channels, form, role, bus and safety levels.
 
     It stores no terminals: `terminals` are the supply, channel and common terminals.
+    field supply: The supply input that powers the card, with its supply terminals.
+    field groups: The groups of channels of the card; channels are numbered 1..N across them.
+    field form: Whether the card has a fixed set of channels or is built from plug-in modules.
+    field role: The function of the card in its station: controller, coupler or input/output.
+    field bus: The communication bus through which the card exchanges data with its station.
+    field sil: The safety integrity level the card is rated for.
+    field pl: The performance level of safety functions the card is rated for.
+    field body: The physical body of the card: its dimensions, mass and temperature limits.
 
 class PowerSupply(kind: 'PsuKind | None' = None, input: 'SupplyInput | None' = None, markings: 'tuple[str, ...]' = ('+', '-'), output_voltage: 'Range | None' = None, output_current: 'Ranges' = (), boost_current: 'Range | None' = None, hold_up: 'Range | None' = None, overload: 'OverloadBehaviour | None' = None, circuit_class: 'CircuitClass | None' = None, isolated: 'bool | None' = None, redundant: 'bool | None' = None, efficiency: 'Ranges' = (), ok_contact: 'Contact | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A power supply: input, output figures and OK contact; the terminals are read on every access.
@@ -437,26 +445,54 @@ class AnalogIo(span: 'Range | None' = None, bits: 'int | None' = None, wires: 'i
     An analog channel: a voltage or current span, resolution, wires, sensor type and accuracy.
 
     Every field is unfilled by default; the block holds no terminal and no connection.
+    field span: The measuring range of the channel signal, in volts or in amperes.
+    field bits: The resolution of the analog conversion, as the number of bits of the converter.
+    field wires: The number of conductors the channel uses to connect its sensor or load.
+    field rtd: The type of resistance thermometer the channel measures.
+    field thermocouple: The type of thermocouple the channel measures, named by its letter.
+    field accuracy: The measuring or output error of the channel, as a ratio to its span.
 
 class Channel(signal: 'Signal | None' = None, number: 'int | None' = None, electrical: 'DigitalInput | DigitalOutput | AnalogIo | Contact | None' = None, terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
     One channel: its signal, number, electrical block and the terminals it is wired on.
 
     A leaf like Device: terminals stored as given. A group's template has no number or terminals.
+    field signal: The kind of signal the channel carries: input or output, digital or analog.
+    field number: The position of the channel among the channels of its card.
+    field electrical: The electrical characteristics: the input or output stage, or a contact.
+    field terminals: The connection points on which the channel is wired.
+    field symbol: The graphical symbol that represents the channel in a diagram.
 
 class ChannelGroup(template: 'Channel | None' = None, markings: 'tuple[str, ...]' = (), common: 'tuple[str, ...]' = (), isolated: 'bool | None' = None, group_current: 'Range | None' = None, connection: 'Connection | None' = None) -> 'None'
     Channels that share a template and a common: one per marking, numbered from `first`.
 
     `common` holds markings of the group's common terminals; every channel shares one `electrical`.
+    field template: The channel whose characteristics every channel of the group repeats.
+    field markings: The markings of the signal terminals, one channel per marking, in channel order.
+    field common: The markings of the common terminals the channels of the group share.
+    field isolated: Whether the group is galvanically isolated from the rest of the card.
+    field group_current: The highest total current the channels of the group may carry together.
+    field connection: The termination technology, conductor range and torque of the group terminals.
 
 class DigitalInput(input_type: 'DiType | None' = None, polarity: 'Polarity | None' = None, voltage: 'Ranges' = (), off_max: 'Range | None' = None, on_min: 'Range | None' = None, current: 'Ranges' = (), filter_time: 'Range | None' = None) -> 'None'
     What a digital input channel accepts: its type, polarity, voltage, thresholds and filter.
 
     Every field is unfilled by default; the block holds no terminal and no connection.
+    field input_type: The class of input characteristic the channel conforms to, fixing its limits.
+    field polarity: Whether the input sinks current from, or sources current to, the connected device.
+    field voltage: The rated input voltage ranges over which the channel operates.
+    field off_max: The highest input voltage at which the channel is still read as off.
+    field on_min: The lowest input voltage at which the channel is read as on.
+    field current: The input current the channel draws at its rated voltage.
+    field filter_time: The input filter time: how long a change must last to be accepted as a signal.
 
 class DigitalOutput(kind: 'OutputKind | None' = None, polarity: 'Polarity | None' = None, current: 'Ranges' = (), short_circuit_protected: 'bool | None' = None) -> 'None'
     What a digital output channel delivers: its stage, polarity and current.
 
     Every field is unfilled by default; the block holds no terminal and no connection.
+    field kind: The switching element of the output stage that drives the load.
+    field polarity: Whether the output sinks current from, or sources current to, the load.
+    field current: The rated load current the output can switch.
+    field short_circuit_protected: Whether the output stage limits or trips on a short circuit of its load.
 
 ## elecdef.tables
 AWG: tuple

@@ -10,9 +10,14 @@ from elecdef._range import Range
 __all__ = ["Block", "figure"]
 
 
-def figure(*kinds: Kind, many: bool = False) -> Any:  # noqa: ANN401 - dataclasses types field() as Any
-    """A block field that holds a figure of one of `kinds`; `many` holds a tuple of Range."""
-    return field(default=() if many else None, metadata={"kinds": kinds, "many": many})
+def figure(*kinds: Kind, many: bool = False, about: dict[str, str] | None = None) -> Any:  # noqa: ANN401 - dataclasses types field() as Any
+    """A block field that holds a figure of one of `kinds`; `many` holds a tuple of Range.
+
+    `about` is the field's `meta(...)` definition, kept beside the kinds.
+    """
+    return field(
+        default=() if many else None, metadata={"kinds": kinds, "many": many, **(about or {})}
+    )
 
 
 def _check_figure(name: str, value: Quantity | Range | None, kinds: tuple[Kind, ...]) -> None:

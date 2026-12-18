@@ -6,7 +6,7 @@ from elecdef import _api
 from elecdef.__main__ import main
 
 # Fields without a definition today; a change that defines fields lowers it, never raises it.
-UNDEFINED_STOCK = 261
+UNDEFINED_STOCK = 225
 
 DOOR = '''
 """A stand-in door."""
