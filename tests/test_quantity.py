@@ -145,3 +145,22 @@ def test_parse_refuses_a_non_str_as_a_type_error():
         Quantity.parse(24)  # ty: ignore[invalid-argument-type] - the bad type is the test
     with pytest.raises(TypeError):
         U.V("abc")
+
+
+@pytest.mark.parametrize(
+    ("unit", "kind", "base"),
+    [
+        (U.PA, Kind.PRESSURE, "1"),
+        (U.BAR, Kind.PRESSURE, "100000"),
+        (U.M3_H, Kind.VOLUME_FLOW, "1"),
+        (U.R_MIN, Kind.ROTATIONAL_SPEED, "1"),
+        (U.PH, Kind.PH, "1"),
+    ],
+)
+def test_the_new_units_convert_exactly_to_their_base(unit, kind, base):
+    assert unit.kind is kind
+    assert unit.factor == Decimal(base)
+    assert Quantity.parse(f"7 {unit.symbol}") == unit(7)
+    assert unit("1.5").base() == Decimal(base) * Decimal("1.5")
+    assert U.BAR("2.5").to(U.PA).value == Decimal(250000)
+    assert U.PA(250000).to(U.BAR).value == Decimal("2.5")

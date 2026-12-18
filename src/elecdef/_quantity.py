@@ -29,6 +29,10 @@ class Kind(Enum):
     TEMPERATURE_DIFFERENCE = auto()
     CHARGE = auto()
     I2T = auto()
+    PRESSURE = auto()
+    VOLUME_FLOW = auto()
+    ROTATIONAL_SPEED = auto()
+    PH = auto()
 
 
 # Every Quantity calculation runs here, never in the caller's decimal context.
@@ -92,6 +96,11 @@ class Unit(Enum):
     AH = ("Ah", Kind.CHARGE, "1")
     A2S = ("A2s", Kind.I2T, "1")
     KA2S = ("kA2s", Kind.I2T, "1000000")
+    PA = ("Pa", Kind.PRESSURE, "1")
+    BAR = ("bar", Kind.PRESSURE, "100000")
+    M3_H = ("m3/h", Kind.VOLUME_FLOW, "1")
+    R_MIN = ("r/min", Kind.ROTATIONAL_SPEED, "1")
+    PH = ("pH", Kind.PH, "1")
 
     symbol: str
     kind: Kind

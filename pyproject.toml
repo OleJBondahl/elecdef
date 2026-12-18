@@ -180,6 +180,7 @@ ignore_names = [
     "mpn", "manufacturer",
     # 0.8.0: public names that only downstream code and the tests use
     "A2S", "KA2S", "parse", "i2t", "L1", "L2", "L3", "of",
+    "PA", "BAR", "M3_H", "R_MIN",
     # system layer: enum members and the refusal `reserved`, which only the tests and a later reader reach
     "CIRCUIT_GROUP", "GROUP", "UNIT", "SYSTEM", "BUSBAR", "TRACE", "reserved", "designation", "installed",
     "aspect", "children", "conductors_at", "node", "placement",

@@ -161,6 +161,9 @@ GATE: `tests/test_check.py` asserts the members equal the list this rule and the
 **E18** (replaces; lands with G3). For F15, `Quantity` is the only numeric value type and defines no comparison, arithmetic or bitwise dunder. `==` compares number and unit as given (`U.V(24) == U.V("24.0")`, `U.V(1000) != U.KV(1)`). Magnitude order is the named key `Quantity.base`, applied within one kind.
 GATE: `tests/test_surface.py` asserts no ordering, arithmetic or bitwise dunder on any surface class.
 
+**E18b** (adds; lands with the pressure, volume flow, rotational speed and pH units). For F15, a unit has one spelling to read and one to print. `Unit.symbol` is the spelling to read: the ASCII key `Quantity.parse` accepts (`degC`, `m3/h`, `r/min`). The spelling to print is the unit's text, and the temperature unit keeps the symbol `degC` and prints as `°C`. Pressure has the base Pa, volume flow the base m3/h, rotational speed the base r/min and pH its own kind with factor 1, so every factor is an exact Decimal.
+GATE: `tests/test_quantity.py::test_the_new_units_convert_exactly_to_their_base` asserts each new unit's kind and exact Decimal factor, and the conversion between bar and Pa.
+
 **F7** (replaces, verbatim in both family libraries; applied). No standard's wording, table or figure is used; open sources are used only with the credit block in `README.md`. A compatibility claim may name a standard and its number ("compatible with IEC 60617"); no clause, edition or content is cited.
 GATE: `tests/test_wording.py` fails a standards-body abbreviation followed by digits unless its sentence says "compatible with", and a clause reference or edition year, under `src/`, `docs/`, `README.md` or `CHANGELOG.md` outside the credit block; the credit block names every open source a `tables/` header declares.
 

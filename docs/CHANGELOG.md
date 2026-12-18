@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+- `Unit` gains `PA` ("Pa") and `BAR` ("bar") of the new `Kind.PRESSURE` (base Pa), `M3_H` ("m3/h") of `Kind.VOLUME_FLOW`, `R_MIN` ("r/min") of `Kind.ROTATIONAL_SPEED` and `PH` ("pH") of `Kind.PH`; every factor is an exact Decimal. F15: a unit has one spelling to read (`symbol`) and one to print.
+
 - `python -m elecdef api` prints the definition of each defined field under its class, and `python -m elecdef undefined` lists the fields that have none; a test holds that count from rising.
 - The PLC doors (`plc`, `PlcCard`) define their 36 bare fields: what each channel and card field means and its value domain.
 - The cable doors (`cable`, `conductor`, `connector`) define their 45 bare fields: what each cable, core, colour, conductor and connector field means and its value domain.
