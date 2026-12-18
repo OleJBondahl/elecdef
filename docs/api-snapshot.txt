@@ -32,6 +32,19 @@ class Coil(kind: 'CoilKind | None' = None, voltage: 'Ranges' = (), pick_up: 'Ran
     One coil: kind, drive figures, suppression, and terminals computed from kind and suppression.
 
     `own_terminals` holds only authored terminals; else `terminals` is A1 and A2, read on access.
+    field kind: The supply type the coil is designed for, AC or DC.
+    field voltage: The rated control supply voltage of the coil.
+    field pick_up: The fraction of rated voltage at which the coil operates the contacts.
+    field drop_out: The fraction of rated voltage at which the coil releases the contacts.
+    field resistance: The winding resistance of the coil.
+    field power: The active power the energised coil takes.
+    field apparent_power: The apparent power the energised coil takes, as for an AC coil.
+    field operate_time: The time from energising the coil until the contacts have changed state.
+    field release_time: The time from de-energising the coil until the contacts have returned.
+    field suppression: The built-in circuit that limits the voltage spike when the coil is switched off.
+    field connection: How the coil is connected to the wiring.
+    field own_terminals: The terminals the author states; when empty the coil terminals are A1 and A2.
+    field symbol: The drawn symbol of the coil, by key and version.
 
 class Connection(technology: 'Technology | None' = None, conductor: 'Ranges' = (), conductor_awg: 'Ranges' = (), conductors_per_clamp: 'int | None' = None, clamping_units: 'int | None' = None, strip_length: 'Quantity | None' = None, torque: 'Range | None' = None, screw: 'ScrewSize | None' = None, pitch: 'Quantity | None' = None, material: 'ConductorMaterial | None' = None) -> 'None'
     One connection point: its technology, conductor range, strip length and torque.
@@ -43,14 +56,38 @@ class Contact(form: 'ContactForm | None' = None, features: 'frozenset[ContactFea
     One contact: form, ratings per condition, and the terminals computed from number and scheme.
 
     `own_terminals` holds only what the author gave; `terminals` is read from `number` and `scheme`.
+    field form: The contact arrangement, such as make, break or change-over.
+    field features: The special properties of the contact, such as a mirror contact.
+    field switching: The rated switching current of the contact, per load condition.
+    field voltage: The rated switching voltage of the contact, per load condition.
+    field min_load_voltage: The lowest voltage at which the contact switches reliably.
+    field min_load_current: The lowest current at which the contact switches reliably.
+    field material: The material of the contact surface, such as silver alloy.
+    field mechanical_life: The number of switching operations the contact endures with no load.
+    field electrical_life: The number of switching operations the contact endures at its rated load.
+    field connection: How the contact is connected to the wiring.
+    field number: The function number of the contact, the first digit of its terminal markings.
+    field scheme: The marking scheme that turns form and number into terminal markings.
+    field own_terminals: The terminals the author states; when empty they follow from form, number and scheme.
+    field symbol: The drawn symbol of the contact, by key and version.
 
 class ContactBlock(contacts: 'tuple[Contact, ...]' = (), numbered_from: 'int' = 1, actuator: 'ActuatorKind | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A coil-less carrier of contacts numbered AUX from `numbered_from`.
+    field contacts: The contacts of the block, which has no coil of its own.
+    field numbered_from: The function number given to the first contact; the others follow in sequence.
+    field actuator: The kind of operating head that moves the contacts, such as a push button.
+    field body: The physical housing of the contact block.
+    field symbol: The drawn symbol of the block, by key and version.
 
 class Contactor(coil: 'Coil | None' = None, main: 'tuple[Contact, ...]' = (), aux: 'tuple[Contact, ...]' = (), rating: 'Rating | None' = None, body: 'Body | None' = None) -> 'None'
     A contactor: a coil, MAKE main contacts numbered MAIN 1..n, then auxiliaries AUX 1..n.
 
     A mirror contact is an auxiliary whose features hold `ContactFeature.MIRROR`.
+    field coil: The operating coil that closes the main contacts.
+    field main: The make contacts that carry the load current, numbered as main contacts.
+    field aux: The auxiliary contacts for control and signalling, numbered after the main ones.
+    field rating: The rated load figures of the contactor.
+    field body: The physical housing of the contactor.
 
 class Device(terminals: 'tuple[Terminal, ...]' = (), links: 'tuple[Link, ...]' = (), rating: 'Rating | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A thing with no block of its own yet: its terminals and links are stored as given.
@@ -141,6 +178,13 @@ class Relay(kind: 'RelayKind | None' = None, coil: 'Coil | None' = None, contact
     A relay: a coil and contacts numbered 1..n on every read (the timer scheme for a timer).
 
     It owns no terminal and no symbol of its own, so it has no connection.
+    field kind: The relay type, such as electromechanical, solid-state or timing relay.
+    field coil: The operating coil that drives the contacts.
+    field contacts: The contacts the coil operates, numbered 1 to n in the order given.
+    field latching: Whether the relay keeps its operated state after the coil is de-energised.
+    field force_guided: Whether the contacts are mechanically linked so make and break contacts never close together.
+    field timer_function: The time function of a timing relay, such as on-delay or off-delay.
+    field body: The physical housing of the relay.
 
 class Role
     What a stated figure means: the maker's rating, an extreme withstood, or a reference band.
@@ -411,6 +455,9 @@ class ContactCircuit(common: 'Terminal', throw: 'Terminal', closed_at_rest: 'boo
     A contact circuit: `common` terminal, `throw` terminal it closes to, and its rest state.
 
     `closed_at_rest` is True when the throw is a break terminal, False when a make terminal.
+    field common: The terminal the contact circuit switches from.
+    field throw: The terminal the common one is joined to when the contact circuit closes.
+    field closed_at_rest: Whether the circuit is closed when the contact is not operated.
 
 class Link(markings: 'tuple[str, ...]', kind: 'LinkKind', closed_at_rest: 'bool | None' = None) -> 'None'
     A join between the two terminals in `markings`; `closed_at_rest` is for a switched link.
@@ -423,6 +470,8 @@ class Marking
 
 class Pole(line: 'Terminal | None', terminals: 'tuple[Terminal, ...]') -> 'None'
     One pole: every terminal its links join, in marking order, and the `line` terminal.
+    field line: The terminal of the pole that faces the supply, or None when it cannot be told.
+    field terminals: Every terminal that the links of the pole join, in marking order.
 
 class Side
     Which side of a part a terminal is on.

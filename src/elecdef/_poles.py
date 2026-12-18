@@ -1,9 +1,10 @@
 """The poles of a contact: each run of terminals a pole link joins."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from elecdef._fields import check_fields
+from elecdef._sysbase import meta
 from elecdef._terminalorder import line_marking, line_number, marking_key
 from elecdef.terminals import Link, LinkKind, Side, Terminal, TerminalRole
 
@@ -15,8 +16,18 @@ _PAIR = 2
 class Pole:
     """One pole: every terminal its links join, in marking order, and the `line` terminal."""
 
-    line: Terminal | None
-    terminals: tuple[Terminal, ...]
+    line: Terminal | None = field(
+        metadata=meta(
+            "The terminal of the pole that faces the supply, or None when it cannot be told.",
+            "Terminal or None",
+        )
+    )
+    terminals: tuple[Terminal, ...] = field(
+        metadata=meta(
+            "Every terminal that the links of the pole join, in marking order.",
+            "tuple of Terminal, in marking order",
+        )
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type."""

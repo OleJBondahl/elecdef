@@ -1,8 +1,9 @@
 """The throws of a contact: which switched links join a common terminal to a break or make one."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from elecdef._fields import check_fields
+from elecdef._sysbase import meta
 from elecdef._terminalorder import marking_key
 from elecdef.terminals import Link, LinkKind, Terminal, TerminalRole
 
@@ -16,9 +17,21 @@ class ContactCircuit:
     `closed_at_rest` is True when the throw is a break terminal, False when a make terminal.
     """
 
-    common: Terminal
-    throw: Terminal
-    closed_at_rest: bool
+    common: Terminal = field(
+        metadata=meta("The terminal the contact circuit switches from.", "Terminal, role COMMON")
+    )
+    throw: Terminal = field(
+        metadata=meta(
+            "The terminal the common one is joined to when the contact circuit closes.",
+            "Terminal, role MAKE or BREAK",
+        )
+    )
+    closed_at_rest: bool = field(
+        metadata=meta(
+            "Whether the circuit is closed when the contact is not operated.",
+            "bool, True for a break throw",
+        )
+    )
 
     def __post_init__(self) -> None:
         """Refuse a field of the wrong type."""

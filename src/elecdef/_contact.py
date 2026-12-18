@@ -8,6 +8,7 @@ from elecdef._connection import Connection
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
+from elecdef._sysbase import meta
 from elecdef.terminals import Link, Marking, Terminal, contact_terminals
 from elecdef.vocab import ContactFeature, ContactForm, ContactMaterial
 
@@ -25,20 +26,100 @@ class Contact(Block):
 
     needs: ClassVar[tuple[str, ...]] = ("switching",)
 
-    form: ContactForm | None = None
-    features: frozenset[ContactFeature] = field(default_factory=frozenset)
-    switching: Ranges = figure(Kind.CURRENT, many=True)
-    voltage: Ranges = figure(Kind.VOLTAGE, many=True)
-    min_load_voltage: Range | None = figure(Kind.VOLTAGE)
-    min_load_current: Range | None = figure(Kind.CURRENT)
-    material: ContactMaterial | None = None
-    mechanical_life: int | None = None
-    electrical_life: int | None = None
-    connection: Connection | None = None
-    number: int | None = None
-    scheme: Marking | None = None
-    own_terminals: tuple[Terminal, ...] = ()
-    symbol: Symbol | None = None
+    form: ContactForm | None = field(
+        default=None,
+        metadata=meta(
+            "The contact arrangement, such as make, break or change-over.",
+            "ContactForm or None",
+        ),
+    )
+    features: frozenset[ContactFeature] = field(
+        default_factory=frozenset,
+        metadata=meta(
+            "The special properties of the contact, such as a mirror contact.",
+            "set of ContactFeature, may be empty",
+        ),
+    )
+    switching: Ranges = figure(
+        Kind.CURRENT,
+        many=True,
+        about=meta(
+            "The rated switching current of the contact, per load condition.",
+            "Ranges of kind CURRENT, empty when absent",
+        ),
+    )
+    voltage: Ranges = figure(
+        Kind.VOLTAGE,
+        many=True,
+        about=meta(
+            "The rated switching voltage of the contact, per load condition.",
+            "Ranges of kind VOLTAGE, empty when absent",
+        ),
+    )
+    min_load_voltage: Range | None = figure(
+        Kind.VOLTAGE,
+        about=meta(
+            "The lowest voltage at which the contact switches reliably.",
+            "Range of kind VOLTAGE, or None",
+        ),
+    )
+    min_load_current: Range | None = figure(
+        Kind.CURRENT,
+        about=meta(
+            "The lowest current at which the contact switches reliably.",
+            "Range of kind CURRENT, or None",
+        ),
+    )
+    material: ContactMaterial | None = field(
+        default=None,
+        metadata=meta(
+            "The material of the contact surface, such as silver alloy.",
+            "ContactMaterial or None",
+        ),
+    )
+    mechanical_life: int | None = field(
+        default=None,
+        metadata=meta(
+            "The number of switching operations the contact endures with no load.",
+            "int of operations, or None",
+        ),
+    )
+    electrical_life: int | None = field(
+        default=None,
+        metadata=meta(
+            "The number of switching operations the contact endures at its rated load.",
+            "int of operations, or None",
+        ),
+    )
+    connection: Connection | None = field(
+        default=None,
+        metadata=meta("How the contact is connected to the wiring.", "Connection or None"),
+    )
+    number: int | None = field(
+        default=None,
+        metadata=meta(
+            "The function number of the contact, the first digit of its terminal markings.",
+            "int from 1 to 9, or None",
+        ),
+    )
+    scheme: Marking | None = field(
+        default=None,
+        metadata=meta(
+            "The marking scheme that turns form and number into terminal markings.",
+            "Marking or None",
+        ),
+    )
+    own_terminals: tuple[Terminal, ...] = field(
+        default=(),
+        metadata=meta(
+            "The terminals the author states; when empty they follow from form, number and scheme.",
+            "tuple of Terminal, empty for the computed ones",
+        ),
+    )
+    symbol: Symbol | None = field(
+        default=None,
+        metadata=meta("The drawn symbol of the contact, by key and version.", "Symbol or None"),
+    )
 
     def __post_init__(self) -> None:
         """Check the figures, then refuse a number out of range."""
