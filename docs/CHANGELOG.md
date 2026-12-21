@@ -5,6 +5,8 @@ Every change to the public surface gets a line under Unreleased until the releas
 
 ## Unreleased
 
+## 0.12.0 (2026-12-21)
+
 - Breaking: `Connection` is now `TerminationPoint`, `PlcCard` is now `PlcIoUnit` and `Overload` is now `OverloadRelay`; the old names are removed with no alias.
 - Requires refdef 0.5.2 (was 0.5.1).
 - Family rule F7 now allows an IEC Electropedia entry to be cited by its IEV number as a number only, never its definition text.
