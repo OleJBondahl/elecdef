@@ -1,11 +1,11 @@
-"""The Overload block: a motor protection relay whose terminals come from poles and auxiliaries."""
+"""The OverloadRelay block: a motor protection relay; terminals come from poles and auxiliaries."""
 
 from dataclasses import dataclass, field
 from typing import ClassVar
 
 from elecdef._block import Block, figure
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._contact import Contact
 from elecdef._numbering import _joined, _numbered
 from elecdef._product import Symbol
@@ -15,7 +15,7 @@ from elecdef._sysbase import meta
 from elecdef.terminals import Link, LinkKind, Marking, Terminal, contact_terminals
 from elecdef.vocab import ContactForm, Reset, TripClass
 
-__all__ = ["Overload"]
+__all__ = ["OverloadRelay"]
 
 _MAX_POLES = 9
 
@@ -37,7 +37,7 @@ def _main(poles: int | None) -> tuple[tuple[Terminal, ...], tuple[Link, ...]]:
 
 
 @dataclass(frozen=True)
-class Overload(Block):
+class OverloadRelay(Block):
     """A motor overload relay: main terminals per pole, then auxiliaries numbered OVERLOAD.
 
     Terminals and links are computed per read, so `replace(overload, poles=2)` leaves none stale.
@@ -83,9 +83,11 @@ class Overload(Block):
             "Tuple of Contact, empty if none",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How a conductor is attached to the relay terminals.", "Connection or None"),
+        metadata=meta(
+            "How a conductor is attached to the relay terminals.", "TerminationPoint or None"
+        ),
     )
     body: Body | None = field(
         default=None,

@@ -11,7 +11,7 @@ from dataclasses import dataclass, fields, is_dataclass
 from typing import Any, get_type_hints
 
 import elecdef
-from elecdef import Coil, Connection, IssueCode, Symbol, check
+from elecdef import Coil, IssueCode, Symbol, TerminationPoint, check
 from elecdef._block import Block
 from elecdef.terminal_block import TerminalBlock
 
@@ -80,7 +80,7 @@ _CONNECTION = {
     "Fuse",
     "FuseHolder",
     "CircuitBreaker",
-    "Overload",
+    "OverloadRelay",
     "PowerSupply",
     "Connector",
     "Device",
@@ -99,7 +99,7 @@ def test_e12_connection_partition() -> None:
     """Exactly the eleven blocks hold `connection`; TerminalBlock alone holds `sides`."""
     assert _with_connection(_blocks()) == _CONNECTION
     assert _sides(_blocks()) == {"TerminalBlock"}
-    assert get_type_hints(TerminalBlock)["sides"] == tuple[Connection, ...]
+    assert get_type_hints(TerminalBlock)["sides"] == tuple[TerminationPoint, ...]
 
 
 def test_e12_checker_can_fail() -> None:
@@ -107,8 +107,8 @@ def test_e12_checker_can_fail() -> None:
 
     @dataclass(frozen=True)
     class Fake(Block):
-        connection: Connection | None = None
-        sides: tuple[Connection, ...] = ()
+        connection: TerminationPoint | None = None
+        sides: tuple[TerminationPoint, ...] = ()
 
     assert _with_connection([*_blocks(), Fake]) != _CONNECTION
     assert _sides([*_blocks(), Fake]) != {"TerminalBlock"}
@@ -144,7 +144,7 @@ _SYMBOL = {
     "Fuse",
     "FuseHolder",
     "CircuitBreaker",
-    "Overload",
+    "OverloadRelay",
     "PowerSupply",
     "TerminalBlock",
     "Connector",
@@ -194,11 +194,11 @@ _NEEDS = {
     "Contact": ("switching",),
     "Coil": ("voltage",),
     "Relay": ("contacts",),
-    "Overload": ("setting",),
+    "OverloadRelay": ("setting",),
     "Fuse": ("current",),
     "CircuitBreaker": ("current", "curve"),
     "PowerSupply": ("output_voltage", "output_current"),
-    "PlcCard": ("groups",),
+    "PlcIoUnit": ("groups",),
     "TerminalBlock": ("levels",),
     "ConductorProduct": ("area",),
     "Cable": ("cores",),

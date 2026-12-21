@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field, replace
 
 from elecdef._block import Block, figure
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._contact import Contact
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
@@ -252,11 +252,11 @@ class ChannelGroup(Block):
             "Range of kind CURRENT, or None",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
         metadata=meta(
             "The termination technology, conductor range and torque of the group terminals.",
-            "Connection or None",
+            "TerminationPoint or None",
         ),
     )
 

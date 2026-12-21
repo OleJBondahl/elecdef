@@ -60,7 +60,7 @@ assert check(RELAY) == ()
 Main contacts take the terminals `1/L1 2/T1 3/L2 ...`, a mirror contact follows as `11 12`, and a contact block continues from a number you give. Coil figures are rows under `At`, and `pick` finds the apparent power of the held state at 60 Hz.
 
 ```python
-from elecdef import At, Coil, Contact, ContactBlock, Contactor, Overload, Range, Role, Unit as U, pick
+from elecdef import At, Coil, Contact, ContactBlock, Contactor, OverloadRelay, Range, Role, Unit as U, pick
 from elecdef.terminals import LinkKind
 from elecdef.vocab import CoilKind, CoilState, ContactFeature, ContactForm, Current, Reset, TripClass
 
@@ -83,7 +83,7 @@ assert pick(coil.apparent_power, CoilState.HOLD, U.HZ(60)).found.nom == U.VA(9)
 contact_block = ContactBlock((Contact(ContactForm.MAKE), Contact(ContactForm.BREAK)), numbered_from=5)
 assert [terminal.marking for terminal in contact_block.terminals] == ["53", "54", "61", "62"]
 
-overload = Overload(
+overload = OverloadRelay(
     poles=3,
     setting=Range(Role.RATED, min=U.A(7), max=U.A(10)),
     trip_class=TripClass.C10,
@@ -104,7 +104,7 @@ One `Channel` is a template; each `ChannelGroup` stamps it onto its markings. Th
 ```python
 from dataclasses import replace
 
-from elecdef import At, PlcCard, Range, Role, Unit as U, pick
+from elecdef import At, PlcIoUnit, Range, Role, Unit as U, pick
 from elecdef.connections import PUSH_IN
 from elecdef.plc import Channel, ChannelGroup, DigitalInput
 from elecdef.supply import SupplyInput
@@ -124,7 +124,7 @@ supply = SupplyInput(
         Range(Role.RATED, nom=U.A("0.11"), at=At(U.V(30))),
     ),
 )
-card = PlcCard(
+card = PlcIoUnit(
     supply=supply,
     groups=(GROUP, replace(GROUP, markings=tuple(str(n) for n in range(9, 17)), common=("2M",))),
 )

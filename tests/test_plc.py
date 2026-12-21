@@ -4,7 +4,7 @@ import dataclasses
 
 import pytest
 
-from elecdef import At, Contact, PlcCard, Range, Role, pick
+from elecdef import At, Contact, PlcIoUnit, Range, Role, pick
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
 from elecdef.connections import PUSH_IN
 from elecdef.plc import AnalogIo, Channel, ChannelGroup, DigitalInput, DigitalOutput
@@ -82,8 +82,8 @@ def test_group_without_template_has_no_channels() -> None:
     assert ChannelGroup(markings=("1",)).channels() == ()
 
 
-def _card() -> PlcCard:
-    return PlcCard(supply=SUPPLY, groups=(GROUP, GROUP2))
+def _card() -> PlcIoUnit:
+    return PlcIoUnit(supply=SUPPLY, groups=(GROUP, GROUP2))
 
 
 def test_di_card_golden() -> None:
@@ -105,8 +105,8 @@ def test_pick_returns_the_70_ma_row() -> None:
 
 
 def test_card_stores_no_terminals_and_replace_leaves_none_stale() -> None:
-    """PlcCard has no `terminals` field (E10), and a replaced card reads fresh terminals."""
-    assert "terminals" not in {item.name for item in dataclasses.fields(PlcCard)}
+    """PlcIoUnit has no `terminals` field (E10), and a replaced card reads fresh terminals."""
+    assert "terminals" not in {item.name for item in dataclasses.fields(PlcIoUnit)}
     card = dataclasses.replace(_card(), groups=_card().groups[:1])
     assert len(card.channels) == 8
     assert [terminal.marking for terminal in card.terminals][-1] == "1M"
@@ -115,7 +115,7 @@ def test_card_stores_no_terminals_and_replace_leaves_none_stale() -> None:
 def test_card_refuses_foreign_groups() -> None:
     """Groups are a tuple of ChannelGroup."""
     with pytest.raises(TypeError):
-        PlcCard(groups=(1,))  # ty: ignore[invalid-argument-type] - refused on purpose
+        PlcIoUnit(groups=(1,))  # ty: ignore[invalid-argument-type] - refused on purpose
 
 
 EXPECTED_FLAGS = {

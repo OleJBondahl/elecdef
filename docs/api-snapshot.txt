@@ -19,7 +19,7 @@ class Body(width: 'Quantity | None' = None, height: 'Quantity | None' = None, de
     field temperature: The ambient temperature ranges: operating when RATED, storage when LIMITING.
     field mounting: How the part is fixed in place.
 
-class CircuitBreaker(poles: 'int | None' = None, current: 'Range | None' = None, curve: 'TripCurve | None' = None, icn: 'Range | None' = None, icu: 'Range | None' = None, ics: 'Range | None' = None, rating: 'Rating | None' = None, aux: 'tuple[Contact, ...]' = (), connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class CircuitBreaker(poles: 'int | None' = None, current: 'Range | None' = None, curve: 'TripCurve | None' = None, icn: 'Range | None' = None, icu: 'Range | None' = None, ics: 'Range | None' = None, rating: 'Rating | None' = None, aux: 'tuple[Contact, ...]' = (), connection: 'TerminationPoint | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A circuit breaker: current, trip curve and breaking capacities, pole terminals, auxiliaries.
 
     Terminals and links are computed per read, so `replace(breaker, poles=1)` leaves none stale.
@@ -35,7 +35,7 @@ class CircuitBreaker(poles: 'int | None' = None, current: 'Range | None' = None,
     field body: The physical body of the breaker.
     field symbol: The drawn symbol that stands for the breaker.
 
-class Coil(kind: 'CoilKind | None' = None, voltage: 'Ranges' = (), pick_up: 'Range | None' = None, drop_out: 'Range | None' = None, resistance: 'Range | None' = None, power: 'Ranges' = (), apparent_power: 'Ranges' = (), operate_time: 'Range | None' = None, release_time: 'Range | None' = None, suppression: 'Suppression | None' = None, connection: 'Connection | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
+class Coil(kind: 'CoilKind | None' = None, voltage: 'Ranges' = (), pick_up: 'Range | None' = None, drop_out: 'Range | None' = None, resistance: 'Range | None' = None, power: 'Ranges' = (), apparent_power: 'Ranges' = (), operate_time: 'Range | None' = None, release_time: 'Range | None' = None, suppression: 'Suppression | None' = None, connection: 'TerminationPoint | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
     One coil: kind, drive figures, suppression, and terminals computed from kind and suppression.
 
     `own_terminals` holds only authored terminals; else `terminals` is A1 and A2, read on access.
@@ -53,22 +53,7 @@ class Coil(kind: 'CoilKind | None' = None, voltage: 'Ranges' = (), pick_up: 'Ran
     field own_terminals: The terminals the author states; when empty the coil terminals are A1 and A2.
     field symbol: The drawn symbol of the coil, by key and version.
 
-class Connection(technology: 'Technology | None' = None, conductor: 'Ranges' = (), conductor_awg: 'Ranges' = (), conductors_per_clamp: 'int | None' = None, clamping_units: 'int | None' = None, strip_length: 'Quantity | None' = None, torque: 'Range | None' = None, screw: 'ScrewSize | None' = None, pitch: 'Quantity | None' = None, material: 'ConductorMaterial | None' = None) -> 'None'
-    One connection point: its technology, conductor range, strip length and torque.
-
-    Every field is unfilled by default, so a leaf states only its technology.
-    field technology: The termination technology of the connection, such as screw or spring clamp.
-    field conductor: The conductor cross-sections the connection accepts.
-    field conductor_awg: The conductor sizes the connection accepts, in wire gauge.
-    field conductors_per_clamp: How many conductors one clamping point takes.
-    field clamping_units: The clamping units of this connection at its place; unfilled means one.
-    field strip_length: The length of insulation removed from the conductor end.
-    field torque: The tightening torque of the clamping screw.
-    field screw: The size of the clamping screw.
-    field pitch: The distance between adjacent connection points.
-    field material: The conductor material the connection is made for.
-
-class Contact(form: 'ContactForm | None' = None, features: 'frozenset[ContactFeature]' = <factory>, switching: 'Ranges' = (), voltage: 'Ranges' = (), min_load_voltage: 'Range | None' = None, min_load_current: 'Range | None' = None, material: 'ContactMaterial | None' = None, mechanical_life: 'int | None' = None, electrical_life: 'int | None' = None, connection: 'Connection | None' = None, number: 'int | None' = None, scheme: 'Marking | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
+class Contact(form: 'ContactForm | None' = None, features: 'frozenset[ContactFeature]' = <factory>, switching: 'Ranges' = (), voltage: 'Ranges' = (), min_load_voltage: 'Range | None' = None, min_load_current: 'Range | None' = None, material: 'ContactMaterial | None' = None, mechanical_life: 'int | None' = None, electrical_life: 'int | None' = None, connection: 'TerminationPoint | None' = None, number: 'int | None' = None, scheme: 'Marking | None' = None, own_terminals: 'tuple[Terminal, ...]' = (), symbol: 'Symbol | None' = None) -> 'None'
     One contact: form, ratings per condition, and the terminals computed from number and scheme.
 
     `own_terminals` holds only what the author gave; `terminals` is read from `number` and `scheme`.
@@ -105,7 +90,7 @@ class Contactor(coil: 'Coil | None' = None, main: 'tuple[Contact, ...]' = (), au
     field rating: The rated load figures of the contactor.
     field body: The physical housing of the contactor.
 
-class Device(terminals: 'tuple[Terminal, ...]' = (), links: 'tuple[Link, ...]' = (), rating: 'Rating | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class Device(terminals: 'tuple[Terminal, ...]' = (), links: 'tuple[Link, ...]' = (), rating: 'Rating | None' = None, connection: 'TerminationPoint | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A thing with no block of its own yet: its terminals and links are stored as given.
 
     Every field is unfilled by default.
@@ -116,7 +101,7 @@ class Device(terminals: 'tuple[Terminal, ...]' = (), links: 'tuple[Link, ...]' =
     field body: The physical body of the part.
     field symbol: The drawn symbol the part is shown with.
 
-class Fuse(system: 'FuseSystem | None' = None, fuse_class: 'FuseClass | None' = None, current: 'Range | None' = None, voltage: 'Ranges' = (), breaking_capacity: 'Ranges' = (), speed: 'FuseSpeed | None' = None, indicator: 'bool' = False, connection: 'Connection | None' = None, symbol: 'Symbol | None' = None, i2t: 'Range | None' = None) -> 'None'
+class Fuse(system: 'FuseSystem | None' = None, fuse_class: 'FuseClass | None' = None, current: 'Range | None' = None, voltage: 'Ranges' = (), breaking_capacity: 'Ranges' = (), speed: 'FuseSpeed | None' = None, indicator: 'bool' = False, connection: 'TerminationPoint | None' = None, symbol: 'Symbol | None' = None, i2t: 'Range | None' = None) -> 'None'
     A fuse: system, class, current, voltage, breaking capacity, i2t and its two terminals.
 
     The terminals are `1` (LINE) and `2` (LOAD), joined by a protective link.
@@ -140,7 +125,7 @@ class Issue(code: 'IssueCode', message: 'str', subject: 'str') -> 'None'
 class IssueCode
     The closed set of issue codes: `check` reports nine or two, `pick` two.
 
-class Overload(poles: 'int | None' = None, setting: 'Range | None' = None, trip_class: 'TripClass | None' = None, reset: 'Reset | None' = None, phase_failure: 'bool' = False, aux: 'tuple[Contact, ...]' = (), connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class OverloadRelay(poles: 'int | None' = None, setting: 'Range | None' = None, trip_class: 'TripClass | None' = None, reset: 'Reset | None' = None, phase_failure: 'bool' = False, aux: 'tuple[Contact, ...]' = (), connection: 'TerminationPoint | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A motor overload relay: main terminals per pole, then auxiliaries numbered OVERLOAD.
 
     Terminals and links are computed per read, so `replace(overload, poles=2)` leaves none stale.
@@ -159,7 +144,7 @@ class Pick(found: 'Range | None' = None, issue: 'Issue | None' = None) -> 'None'
     field found: The one figure that matched the conditions asked.
     field issue: The finding that says why no single figure matched.
 
-class PlcCard(supply: 'SupplyInput | None' = None, groups: 'tuple[ChannelGroup, ...]' = (), form: 'CardForm | None' = None, role: 'CardRole | None' = None, bus: 'Bus | None' = None, sil: 'Sil | None' = None, pl: 'Pl | None' = None, body: 'Body | None' = None) -> 'None'
+class PlcIoUnit(supply: 'SupplyInput | None' = None, groups: 'tuple[ChannelGroup, ...]' = (), form: 'CardForm | None' = None, role: 'CardRole | None' = None, bus: 'Bus | None' = None, sil: 'Sil | None' = None, pl: 'Pl | None' = None, body: 'Body | None' = None) -> 'None'
     A PLC card: supply, groups of channels, form, role, bus and safety levels.
 
     It stores no terminals: `terminals` are the supply, channel and common terminals.
@@ -172,7 +157,7 @@ class PlcCard(supply: 'SupplyInput | None' = None, groups: 'tuple[ChannelGroup, 
     field pl: The performance level of safety functions the card is rated for.
     field body: The physical body of the card: its dimensions, mass and temperature limits.
 
-class PowerSupply(kind: 'PsuKind | None' = None, input: 'SupplyInput | None' = None, markings: 'tuple[str, ...]' = ('+', '-'), output_voltage: 'Range | None' = None, output_current: 'Ranges' = (), boost_current: 'Range | None' = None, hold_up: 'Range | None' = None, overload: 'OverloadBehaviour | None' = None, circuit_class: 'CircuitClass | None' = None, isolated: 'bool | None' = None, redundant: 'bool | None' = None, efficiency: 'Ranges' = (), ok_contact: 'Contact | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class PowerSupply(kind: 'PsuKind | None' = None, input: 'SupplyInput | None' = None, markings: 'tuple[str, ...]' = ('+', '-'), output_voltage: 'Range | None' = None, output_current: 'Ranges' = (), boost_current: 'Range | None' = None, hold_up: 'Range | None' = None, overload: 'OverloadBehaviour | None' = None, circuit_class: 'CircuitClass | None' = None, isolated: 'bool | None' = None, redundant: 'bool | None' = None, efficiency: 'Ranges' = (), ok_contact: 'Contact | None' = None, connection: 'TerminationPoint | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A power supply: input, output figures and OK contact; the terminals are read on every access.
 
     Outputs: the first PLUS, the second MINUS, a further one PLUS; the OK contact is AUX 1.
@@ -260,7 +245,7 @@ class Symbol(key: 'str', version: 'int') -> 'None'
     field key: The key that names the drawn symbol.
     field version: The revision of the drawn symbol that is meant.
 
-class TerminalBlock(kind: 'LevelKind | None' = None, levels: 'tuple[Level, ...]' = (), sides: 'tuple[Connection, ...]' = (), cross_section: 'Quantity | None' = None, short_time_current: 'Range | None' = None, width: 'Quantity | None' = None, rail: 'MountingRail | None' = None, rating: 'Rating | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class TerminalBlock(kind: 'LevelKind | None' = None, levels: 'tuple[Level, ...]' = (), sides: 'tuple[TerminationPoint, ...]' = (), cross_section: 'Quantity | None' = None, short_time_current: 'Range | None' = None, width: 'Quantity | None' = None, rail: 'MountingRail | None' = None, rating: 'Rating | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A terminal block: its levels, the connection on each side and its mounting.
 
     Terminals are computed from the levels on every read.
@@ -274,6 +259,21 @@ class TerminalBlock(kind: 'LevelKind | None' = None, levels: 'tuple[Level, ...]'
     field rating: The rated voltage and current of the block.
     field body: The physical enclosure and outline of the block.
     field symbol: The graphical symbol that stands for the block.
+
+class TerminationPoint(technology: 'Technology | None' = None, conductor: 'Ranges' = (), conductor_awg: 'Ranges' = (), conductors_per_clamp: 'int | None' = None, clamping_units: 'int | None' = None, strip_length: 'Quantity | None' = None, torque: 'Range | None' = None, screw: 'ScrewSize | None' = None, pitch: 'Quantity | None' = None, material: 'ConductorMaterial | None' = None) -> 'None'
+    One connection point: its technology, conductor range, strip length and torque.
+
+    Every field is unfilled by default, so a leaf states only its technology.
+    field technology: The termination technology of the connection, such as screw or spring clamp.
+    field conductor: The conductor cross-sections the connection accepts.
+    field conductor_awg: The conductor sizes the connection accepts, in wire gauge.
+    field conductors_per_clamp: How many conductors one clamping point takes.
+    field clamping_units: The clamping units of this connection at its place; unfilled means one.
+    field strip_length: The length of insulation removed from the conductor end.
+    field torque: The tightening torque of the clamping screw.
+    field screw: The size of the clamping screw.
+    field pitch: The distance between adjacent connection points.
+    field material: The conductor material the connection is made for.
 
 class Unit
     A unit of one kind with an exact factor to the base unit; `U.V(24)` builds a Quantity.
@@ -461,67 +461,67 @@ class Utilisation
     The utilisation code a contact rating is stated for.
 
 ## elecdef.connections
-BOLT: Connection
+BOLT: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-CRIMP: Connection
+CRIMP: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-IDC: Connection
+IDC: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-PLUG_IN: Connection
+PLUG_IN: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-PRESS_IN: Connection
+PRESS_IN: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-PUSH_IN: Connection
+PUSH_IN: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-SCREW: Connection
+SCREW: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-SMD: Connection
+SMD: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-SOLDER: Connection
+SOLDER: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-SPRING_CAGE: Connection
+SPRING_CAGE: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-TENSION: Connection
+TENSION: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-THT: Connection
+THT: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
 
-WIRE_WRAP: Connection
+WIRE_WRAP: TerminationPoint
     One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.
@@ -593,7 +593,7 @@ throws(terminals: 'tuple[Terminal, ...]', links: 'tuple[Link, ...]') -> 'tuple[C
     A link that names an absent terminal is skipped; `check` reports it.
 
 ## elecdef.supply
-class SupplyInput(voltage: 'Ranges' = (), current: 'Ranges' = (), terminals: 'tuple[Terminal, ...]' = (Terminal(marking='+', role=<TerminalRole.PLUS: 7>, side=None, alternates=()), Terminal(marking='-', role=<TerminalRole.MINUS: 8>, side=None, alternates=())), connection: 'Connection | None' = None) -> 'None'
+class SupplyInput(voltage: 'Ranges' = (), current: 'Ranges' = (), terminals: 'tuple[Terminal, ...]' = (Terminal(marking='+', role=<TerminalRole.PLUS: 7>, side=None, alternates=()), Terminal(marking='-', role=<TerminalRole.MINUS: 8>, side=None, alternates=())), connection: 'TerminationPoint | None' = None) -> 'None'
     What a powered thing draws: voltage and current per conditions, and its supply terminals.
 
     The terminals default to a plus and a minus; a connection is unfilled until a leaf states one.
@@ -624,7 +624,7 @@ class Channel(signal: 'Signal | None' = None, number: 'int | None' = None, elect
     field terminals: The connection points on which the channel is wired.
     field symbol: The graphical symbol that represents the channel in a diagram.
 
-class ChannelGroup(template: 'Channel | None' = None, markings: 'tuple[str, ...]' = (), common: 'tuple[str, ...]' = (), isolated: 'bool | None' = None, group_current: 'Range | None' = None, connection: 'Connection | None' = None) -> 'None'
+class ChannelGroup(template: 'Channel | None' = None, markings: 'tuple[str, ...]' = (), common: 'tuple[str, ...]' = (), isolated: 'bool | None' = None, group_current: 'Range | None' = None, connection: 'TerminationPoint | None' = None) -> 'None'
     Channels that share a template and a common: one per marking, numbered from `first`.
 
     `common` holds markings of the group's common terminals; every channel shares one `electrical`.
@@ -753,7 +753,7 @@ class Level(marking: 'str', potential: 'Potential', kind: 'LevelKind') -> 'None'
     field kind: What the level is: a plain feed-through, a fuse or a disconnect.
 
 ## elecdef.fuse
-class FuseHolder(system: 'FuseSystem | None' = None, poles: 'int | None' = None, disconnect: 'bool' = False, indicator: 'bool' = False, rating: 'Rating | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class FuseHolder(system: 'FuseSystem | None' = None, poles: 'int | None' = None, disconnect: 'bool' = False, indicator: 'bool' = False, rating: 'Rating | None' = None, connection: 'TerminationPoint | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A fuse holder: terminals `2p-1` and `2p` per pole, each pole joined by a protective link.
     field system: The construction system of the fuses this holder takes.
     field poles: The number of poles, each with a line and a load terminal; None gives no terminals.
@@ -828,7 +828,7 @@ core_colour(text: 'str') -> 'CoreColour | None'
     A core number has no sign and no leading zero; two joined base codes differ.
 
 ## elecdef.connector
-class Connector(family: 'ConnectorFamily | None' = None, coding: 'Coding | None' = None, poles: 'int | None' = None, gender: 'Gender | None' = None, locking: 'Locking | None' = None, shielded: 'bool' = False, rating: 'Rating | None' = None, connection: 'Connection | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
+class Connector(family: 'ConnectorFamily | None' = None, coding: 'Coding | None' = None, poles: 'int | None' = None, gender: 'Gender | None' = None, locking: 'Locking | None' = None, shielded: 'bool' = False, rating: 'Rating | None' = None, connection: 'TerminationPoint | None' = None, body: 'Body | None' = None, symbol: 'Symbol | None' = None) -> 'None'
     A connector: family, coding, poles, gender, locking and whether it is shielded.
 
     Terminals `1..poles` are computed on every read. Every field is unfilled by default.

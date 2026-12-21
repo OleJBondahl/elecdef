@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from elecdef._block import Block, figure
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
@@ -94,9 +94,9 @@ class Coil(Block):
             "Suppression or None",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How the coil is connected to the wiring.", "Connection or None"),
+        metadata=meta("How the coil is connected to the wiring.", "TerminationPoint or None"),
     )
     own_terminals: tuple[Terminal, ...] = field(
         default=(),

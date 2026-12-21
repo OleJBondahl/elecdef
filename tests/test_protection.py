@@ -1,4 +1,4 @@
-"""Overload, Fuse, FuseHolder, CircuitBreaker: golden terminals, links, kind checks, none stored."""
+"""OverloadRelay, Fuse, FuseHolder, CircuitBreaker: golden terminals, links, kind checks."""
 
 from dataclasses import fields, replace
 
@@ -6,7 +6,7 @@ import pytest
 
 from elecdef import CircuitBreaker, Contact, Fuse, Range, Role
 from elecdef import Unit as U  # noqa: N817 - the brief names the alias U
-from elecdef._overload import Overload
+from elecdef._overload import OverloadRelay
 from elecdef.fuse import FuseHolder
 from elecdef.terminals import LinkKind, TerminalRole, contact_terminals
 from elecdef.terminals import Marking as M  # noqa: N817 - short scheme alias
@@ -15,7 +15,7 @@ from elecdef.vocab import ContactForm, FuseClass, Reset, TripClass, TripCurve
 BREAK = Contact(ContactForm.BREAK)
 MAKE = Contact(ContactForm.MAKE)
 SETTING = Range(Role.RATED, min=U.A(7), max=U.A(10))
-OVERLOAD = Overload(
+OVERLOAD = OverloadRelay(
     poles=3,
     setting=SETTING,
     trip_class=TripClass.C10,
@@ -55,14 +55,14 @@ def test_overload_aux_links_are_switched_and_main_links_conductive():
 
 
 def test_overload_stores_no_terminals_or_links():
-    names = {item.name for item in fields(Overload)}
+    names = {item.name for item in fields(OverloadRelay)}
     assert not names & {"terminals", "links"}
-    assert isinstance(Overload.terminals, property)
+    assert isinstance(OverloadRelay.terminals, property)
 
 
 def test_overload_setting_must_be_of_kind_current():
     with pytest.raises(TypeError):
-        Overload(setting=Range(Role.RATED, nom=U.V(7)))
+        OverloadRelay(setting=Range(Role.RATED, nom=U.V(7)))
 
 
 def test_overload_replace_leaves_no_stale_terminals():
@@ -72,7 +72,7 @@ def test_overload_replace_leaves_no_stale_terminals():
 @pytest.mark.parametrize("poles", [0, 10, True, "3"])
 def test_overload_poles_out_of_range_raises(poles):
     with pytest.raises(TypeError):
-        Overload(poles=poles, setting=SETTING)
+        OverloadRelay(poles=poles, setting=SETTING)
 
 
 # Proposed rows (no source): Fuse, FuseHolder and CircuitBreaker.
@@ -150,7 +150,7 @@ def test_fuse_melting_energy_round_trips_and_refuses_a_wrong_kind() -> None:
         Fuse(i2t=Range(Role.RATED, nom=U.A(2)))
 
 
-@pytest.mark.parametrize("cls", [Overload, FuseHolder, CircuitBreaker])
+@pytest.mark.parametrize("cls", [OverloadRelay, FuseHolder, CircuitBreaker])
 @pytest.mark.parametrize("poles", [True, 1.0, "2"])
 def test_a_wrong_typed_poles_is_refused_at_construction(cls, poles):
     with pytest.raises(TypeError):

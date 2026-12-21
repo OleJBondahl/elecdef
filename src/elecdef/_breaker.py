@@ -5,7 +5,7 @@ from typing import ClassVar
 
 from elecdef._block import Block, figure
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._contact import Contact
 from elecdef._numbering import _joined, _numbered
 from elecdef._product import Symbol
@@ -79,10 +79,10 @@ class CircuitBreaker(Block):
             "Tuple of Contact, empty if none",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
         metadata=meta(
-            "How a conductor is attached to the breaker terminals.", "Connection or None"
+            "How a conductor is attached to the breaker terminals.", "TerminationPoint or None"
         ),
     )
     body: Body | None = field(

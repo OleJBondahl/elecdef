@@ -45,6 +45,8 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
 - **F7.** No standard's wording, table or figure is used; open sources are used only with the
   credit block in `README.md`. A compatibility claim may name a standard and its number
   ("compatible with IEC 60617"); no clause, edition or content is cited.
+  An IEC Electropedia entry may be cited by its IEV number (`IEV 581-23-21`) as a number only,
+  never its definition text.
   GATE: `tests/test_wording.py` fails a standards-body abbreviation followed by digits unless its
   sentence says "compatible with", and a clause reference or an edition year (the pattern list
   lives in the test), anywhere under `src/`, `docs/`, `README.md` or `CHANGELOG.md` outside the
@@ -161,8 +163,8 @@ and `tests/test_family_rules.py` in each compares it to the other's last release
   GATE: `tests/test_terminals.py` golden-tests every scheme (aux, main, overload, timer, plain) for
   each form and index 1-9 and the relay, contactor, contact block, overload and card numbering,
   and asserts `check` reports `BAD_MARKING` for every generated string outside the set.
-- **E12.** A `Connection` belongs to the terminals a block owns itself: `Coil`, `Contact`,
-  `SupplyInput`, `ChannelGroup`, `Fuse`, `FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply`,
+- **E12.** A `TerminationPoint` belongs to the terminals a block owns itself: `Coil`, `Contact`,
+  `SupplyInput`, `ChannelGroup`, `Fuse`, `FuseHolder`, `CircuitBreaker`, `OverloadRelay`, `PowerSupply`,
   `Connector` and `Device` have one `connection` field, `TerminalBlock` has `sides`, and every
   other block has neither.
   GATE: `tests/test_blocks.py` asserts that exact partition over every class under `src/`.

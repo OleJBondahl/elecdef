@@ -11,7 +11,16 @@ from dataclasses import dataclass, fields, replace
 import pytest
 
 import elecdef
-from elecdef import CircuitBreaker, Coil, Contact, Contactor, Overload, PowerSupply, Quantity, Relay
+from elecdef import (
+    CircuitBreaker,
+    Coil,
+    Contact,
+    Contactor,
+    OverloadRelay,
+    PowerSupply,
+    Quantity,
+    Relay,
+)
 from elecdef._block import Block
 from elecdef.cable import core_colour
 from elecdef.fuse import FuseHolder
@@ -207,11 +216,11 @@ def test_alternates_check_can_fail_on_an_unsorted_tuple() -> None:
 _LEAVES = {"SupplyInput", "Channel", "Device"}
 _COMPUTED = {
     "PowerSupply",
-    "PlcCard",
+    "PlcIoUnit",
     "Relay",
     "Contactor",
     "ContactBlock",
-    "Overload",
+    "OverloadRelay",
     "CircuitBreaker",
     "Cable",
     "Connector",
@@ -359,9 +368,9 @@ def test_e10_power_supply_terminals_are_input_output_then_ok_contact() -> None:
 
 
 def test_e10_overload_terminals_are_main_pairs_then_numbered_aux() -> None:
-    """Overload terminals are 1/L1,2/T1 per pole, then each aux as OVERLOAD 1..n."""
+    """OverloadRelay terminals are 1/L1,2/T1 per pole, then each aux as OVERLOAD 1..n."""
     aux = (_aux(ContactForm.BREAK), _aux())
-    got = Overload(poles=2, aux=aux)
+    got = OverloadRelay(poles=2, aux=aux)
     main = sum((contact_terminals(ContactForm.MAKE, n, Marking.MAIN)[0] for n in (1, 2)), ())
     expected = main + sum((_numbered(c, i, Marking.OVERLOAD)[0] for i, c in enumerate(aux, 1)), ())
     assert got.terminals == expected
@@ -474,7 +483,9 @@ def test_a_conductive_link_is_a_pole_only_between_a_line_and_a_load_terminal() -
 
 def test_the_main_links_of_an_overload_are_its_poles() -> None:
     """Three conductive main links give three poles; each aux stays one pole."""
-    relay = Overload(poles=3, aux=(Contact(form=ContactForm.BREAK), Contact(form=ContactForm.MAKE)))
+    relay = OverloadRelay(
+        poles=3, aux=(Contact(form=ContactForm.BREAK), Contact(form=ContactForm.MAKE))
+    )
     got = _shape(poles(relay.terminals, relay.links))
     assert got[:3] == [
         ("1/L1", ("1/L1", "2/T1")),

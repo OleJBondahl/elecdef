@@ -5,7 +5,7 @@ from typing import ClassVar
 
 from elecdef._block import Block, figure
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
@@ -86,9 +86,11 @@ class Fuse(Block):
         default=False,
         metadata=meta("Whether the fuse shows by an indicator that its element has blown.", "bool"),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How a conductor is attached to the fuse terminals.", "Connection or None"),
+        metadata=meta(
+            "How a conductor is attached to the fuse terminals.", "TerminationPoint or None"
+        ),
     )
     symbol: Symbol | None = field(
         default=None,
@@ -144,9 +146,11 @@ class FuseHolder(Block):
         default=None,
         metadata=meta("The electrical ratings of the holder.", "Rating or None"),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How a conductor is attached to the holder terminals.", "Connection or None"),
+        metadata=meta(
+            "How a conductor is attached to the holder terminals.", "TerminationPoint or None"
+        ),
     )
     body: Body | None = field(
         default=None,

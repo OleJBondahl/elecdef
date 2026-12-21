@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from elecdef._block import Block
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._product import Symbol
 from elecdef._rating import Rating
 from elecdef._sysbase import meta
@@ -69,11 +69,11 @@ class Connector(Block):
             "Rating or None",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
         metadata=meta(
             "How a conductor is joined to the contacts, such as crimp, screw or solder.",
-            "Connection or None",
+            "TerminationPoint or None",
         ),
     )
     body: Body | None = field(

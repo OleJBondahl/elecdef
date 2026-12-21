@@ -85,15 +85,15 @@ otherwise. Every quantity field declares its kind; a value of another kind is re
 construction. A field that holds a closed set is an enum, never a string.
 
 Blocks compose by typed fields, by value: `Relay.coil: Coil`, `Relay.contacts: tuple[Contact,
-...]`, `Coil.connection: Connection`. A leaf defined once is passed by reference into every block
+...]`, `Coil.connection: TerminationPoint`. A leaf defined once is passed by reference into every block
 that has it; equality is by value. `elecdef.connections` ships technology-only leaves (`SCREW`,
 `PUSH_IN`, ...) with ranges unfilled; a parts library derives its vendor leaves from them with
 `dataclasses.replace` and shares those. Family identity of a derived leaf is not tracked. A
-`Connection` belongs to the terminals a block owns itself: a block that owns terminals directly has one
+`TerminationPoint` belongs to the terminals a block owns itself: a block that owns terminals directly has one
 `connection` field (a terminal block has one per side in `sides`), and a block whose terminals all
 come from its sub-blocks has none. So `Coil`, `Contact`, `SupplyInput`, `ChannelGroup`, `Fuse`,
-`FuseHolder`, `CircuitBreaker`, `Overload`, `PowerSupply` (its output terminals), `Connector` and `Device`
-carry one; `Relay`, `Contactor`, `ContactBlock`, `PlcCard` and `Computer` carry none.
+`FuseHolder`, `CircuitBreaker`, `OverloadRelay`, `PowerSupply` (its output terminals), `Connector` and `Device`
+carry one; `Relay`, `Contactor`, `ContactBlock`, `PlcIoUnit` and `Computer` carry none.
 
 There is one base class, `Block`, for mechanism only: it runs the kind check and normalises a
 bare `Range` given to a `Ranges` field. An application never subclasses a block; `check` reports a
@@ -163,26 +163,26 @@ dropped or defaulted in silence. No text form, shape version, reader or writer s
 | Block | Reuses | States |
 |---|---|---|
 | `Body` | - | width, height, depth; ip; temperature (rated, storage); mounting |
-| `Connection` | - | technology; conductor area per conductor kind; AWG as stated; conductors per clamp; strip length; torque; screw; pitch; material |
+| `TerminationPoint` | - | technology; conductor area per conductor kind; AWG as stated; conductors per clamp; strip length; torque; screw; pitch; material |
 | `Rating` | - | operational voltage per current kind; insulation and impulse voltage; thermal current; current per current kind and conditions; power loss; frequency; overvoltage category; pollution degree |
-| `SupplyInput` | Connection | what a powered thing draws: voltage and current per conditions; its supply terminals |
-| `Contact` | Connection | form (make, break, changeover) and features; switching current per voltage, current kind and utilisation code; limiting voltage per current kind; minimum load; material; life |
-| `Coil` | Connection | kind; voltage per current kind and frequency; pick-up and drop-out as ratio; resistance; power and apparent power per coil state; times; suppression; A1-A2 |
+| `SupplyInput` | TerminationPoint | what a powered thing draws: voltage and current per conditions; its supply terminals |
+| `Contact` | TerminationPoint | form (make, break, changeover) and features; switching current per voltage, current kind and utilisation code; limiting voltage per current kind; minimum load; material; life |
+| `Coil` | TerminationPoint | kind; voltage per current kind and frequency; pick-up and drop-out as ratio; resistance; power and apparent power per coil state; times; suppression; A1-A2 |
 | `ConductorProduct` | - | material; class; area; insulation; temperature; colour; voltages |
 | `Cable` | ConductorProduct | cores (number, colour, pair, drain); screen; armour; diameter; bend radii; sheath; temperature; flags; opaque type code with scheme |
-| `TerminalBlock` | Connection per side, Rating, Body | kind; levels with marking and potential; sides; cross-section; width; rail |
+| `TerminalBlock` | TerminationPoint per side, Rating, Body | kind; levels with marking and potential; sides; cross-section; width; rail |
 | `Relay` | Coil, Contact, Body | kind; contacts; latching; force-guided; timer function |
 | `Contactor` | Coil, Contact, Rating, Body | main poles; auxiliaries (a mirror contact is an auxiliary with that feature) |
 | `ContactBlock` | Contact, Body | a coil-less carrier: snap-on auxiliary block, button block, limit switch; actuator; first number |
-| `Overload` | Contact, Connection, Body | poles; setting; trip class; reset; phase failure; auxiliaries |
-| `Fuse`, `FuseHolder` | Connection, Rating, Body | system; class; current; voltage and breaking capacity per current kind; speed; indicator; poles; disconnect |
-| `CircuitBreaker` | Connection, Rating, Contact, Body | poles; current; curve; breaking capacities; auxiliaries |
-| `PowerSupply` | SupplyInput, Contact, Connection, Body | kind; input; output voltage and current; boost; hold-up; overload behaviour; circuit class; isolation; redundancy; efficiency; OK contact (`ok_contact`) |
-| `Channel`, `ChannelGroup` | Connection | signal and number; digital input, digital output, analog or relay data; a group's markings, commons, isolation and connection, written once for many channels |
-| `PlcCard` | SupplyInput, ChannelGroup, Body | form; role; bus; groups; safety levels |
-| `Connector` | Rating, Connection, Body | family; coding; poles; gender; locking |
+| `OverloadRelay` | Contact, TerminationPoint, Body | poles; setting; trip class; reset; phase failure; auxiliaries |
+| `Fuse`, `FuseHolder` | TerminationPoint, Rating, Body | system; class; current; voltage and breaking capacity per current kind; speed; indicator; poles; disconnect |
+| `CircuitBreaker` | TerminationPoint, Rating, Contact, Body | poles; current; curve; breaking capacities; auxiliaries |
+| `PowerSupply` | SupplyInput, Contact, TerminationPoint, Body | kind; input; output voltage and current; boost; hold-up; overload behaviour; circuit class; isolation; redundancy; efficiency; OK contact (`ok_contact`) |
+| `Channel`, `ChannelGroup` | TerminationPoint | signal and number; digital input, digital output, analog or relay data; a group's markings, commons, isolation and connection, written once for many channels |
+| `PlcIoUnit` | SupplyInput, ChannelGroup, Body | form; role; bus; groups; safety levels |
+| `Connector` | Rating, TerminationPoint, Body | family; coding; poles; gender; locking |
 | `Computer` | SupplyInput, Connector, Body | supply; power; ports |
-| `Device` | Rating, Connection, Body | terminals and links given outright: the typed fallback for a thing with no block yet |
+| `Device` | Rating, TerminationPoint, Body | terminals and links given outright: the typed fallback for a thing with no block yet |
 
 Vocabularies ship as enums in `elecdef.vocab`: industry codes are the member names
 (`Utilisation.AC_3`, `FuseClass.gG`, `TripCurve.C`) with short descriptions in our own words.
@@ -194,9 +194,9 @@ value is confirmed; a contested row waits.
 ## 5. Public surface
 
 Top level (`elecdef.__all__`): `Unit`, `Quantity`, `Range`, `Ranges`, `Role`, `At`, `pick`,
-`Pick`, `Issue`, `IssueCode`, `check`, `Symbol`, `Product`, `Body`, `Rating`, `Connection`,
-`Contact`, `Coil`, `Relay`, `Contactor`, `ContactBlock`, `Overload`, `TerminalBlock`, `Fuse`,
-`CircuitBreaker`, `PowerSupply`, `PlcCard`, `Device`. Thirteen doors, each with its own `__all__` of the
+`Pick`, `Issue`, `IssueCode`, `check`, `Symbol`, `Product`, `Body`, `Rating`, `TerminationPoint`,
+`Contact`, `Coil`, `Relay`, `Contactor`, `ContactBlock`, `OverloadRelay`, `TerminalBlock`, `Fuse`,
+`CircuitBreaker`, `PowerSupply`, `PlcIoUnit`, `Device`. Thirteen doors, each with its own `__all__` of the
 names not exported at top level: `elecdef.vocab` (`Kind` and every vocabulary enum),
 `elecdef.terminals` (`Terminal`, `TerminalRole`, `Side`, `Link`, `LinkKind`, `Marking`, `ContactCircuit`, `Pole` and the marking
 functions, `throws` and `poles`), `elecdef.connections` (`SCREW`, `SPRING_CAGE`, `PUSH_IN`, `TENSION`, `IDC`, `CRIMP`,

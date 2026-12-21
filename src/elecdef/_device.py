@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from elecdef._block import Block
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._product import Symbol
 from elecdef._rating import Rating
 from elecdef._sysbase import meta
@@ -34,9 +34,9 @@ class Device(Block):
         default=None,
         metadata=meta("The electrical limits of the part as a whole.", "Rating or None"),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How conductors are connected to the part.", "Connection or None"),
+        metadata=meta("How conductors are connected to the part.", "TerminationPoint or None"),
     )
     body: Body | None = field(
         default=None,

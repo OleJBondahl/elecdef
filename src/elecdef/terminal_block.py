@@ -5,7 +5,7 @@ from typing import ClassVar
 
 from elecdef._block import Block, figure
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._fields import check_fields
 from elecdef._product import Symbol
 from elecdef._quantity import Kind, Quantity
@@ -87,11 +87,11 @@ class TerminalBlock(Block):
             "tuple of Level, in level order",
         ),
     )
-    sides: tuple[Connection, ...] = field(
+    sides: tuple[TerminationPoint, ...] = field(
         default=(),
         metadata=meta(
             "How a conductor is attached on each side of the block.",
-            "tuple of Connection, one per side",
+            "tuple of TerminationPoint, one per side",
         ),
     )
     cross_section: Quantity | None = figure(

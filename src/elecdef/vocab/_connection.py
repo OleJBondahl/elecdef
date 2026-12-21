@@ -1,4 +1,4 @@
-"""Connection, mounting and environment vocabularies."""
+"""TerminationPoint, mounting and environment vocabularies."""
 
 from elecdef.vocab._base import Vocab
 

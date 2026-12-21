@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from elecdef._block import Block, figure
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._product import Symbol
 from elecdef._quantity import Kind
 from elecdef._range import Range, Ranges
@@ -91,9 +91,9 @@ class Contact(Block):
             "int of operations, or None",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How the contact is connected to the wiring.", "Connection or None"),
+        metadata=meta("How the contact is connected to the wiring.", "TerminationPoint or None"),
     )
     number: int | None = field(
         default=None,

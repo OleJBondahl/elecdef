@@ -25,16 +25,16 @@ Product: a maker's part number, manufacturer, optional name and the one block it
 check: the content issues of a block, or of a Product's block, as a tuple of Issue; it never raises for them.
 Body: the outer shape of a thing: width, height, depth, protection code, temperatures and mounting.
 Rating: voltages, currents per condition, thermal current, power loss, frequency, overvoltage category and pollution degree of a thing.
-Connection: how a conductor attaches: technology, conductor ranges, clamping units, strip length, torque, screw, pitch and material.
+TerminationPoint: how a conductor attaches: technology, conductor ranges, clamping units, strip length, torque, screw, pitch and material.
 Contact: one contact: form, features, switching ratings and limiting voltage per condition, number and scheme; its terminals and links are read from them.
 Coil: a coil: kind, voltage, pick-up and drop-out, power, suppression; its A1 and A2 terminals are read from kind and suppression.
 Relay: a coil and contacts numbered 1..n on every read; the timer scheme when its kind is TIMER.
 Contactor: a coil, MAKE main contacts numbered MAIN 1..n, then auxiliaries numbered AUX 1..n.
 ContactBlock: a coil-less carrier of contacts numbered AUX from numbered_from.
 PowerSupply: a power supply: its input, output figures and OK contact; the terminals are read on every access.
-PlcCard: a PLC card: supply, groups of channels, form, role, bus and safety levels; the terminals are read on every access.
+PlcIoUnit: a PLC card: supply, groups of channels, form, role, bus and safety levels; the terminals are read on every access.
 Device: a thing with no block of its own yet: its terminals and links are stored as given.
-Overload: a motor overload relay: main terminals per pole, then auxiliaries numbered OVERLOAD.
+OverloadRelay: a motor overload relay: main terminals per pole, then auxiliaries numbered OVERLOAD.
 Fuse: a fuse: system, class, current, voltage, breaking capacity, i2t and its two terminals.
 CircuitBreaker: a circuit breaker: current, trip curve and breaking capacities, pole terminals, auxiliaries.
 TerminalBlock: a terminal block: its levels, the connection on each side and its mounting.
@@ -196,7 +196,7 @@ E8. The library answers which stated figure applies and never whether a figure i
 E9. Blocks compose by typed fields; an application never subclasses a block, and there is one base class, Block, for the kind check only.
 E10. A composite's terminals and links are computed from its sub-blocks and stored nowhere else; a leaf's are stored once.
 E11. Terminal markings, their alternates and marking schemes are data in elecdef.terminals; a Coil or Contact stores only the terminals its author gives (own_terminals, may be empty) and computes terminals on every read from its kind, form and position, and a composite numbers its unnumbered contacts on every read, so replace never leaves a stale marking; a marking is a non-empty string of letters, digits and / + - . '.
-E12. A Connection belongs to the terminals a block owns itself: Coil, Contact, SupplyInput, ChannelGroup, Fuse, FuseHolder, CircuitBreaker, Overload, PowerSupply, Connector and Device have one connection field, TerminalBlock has sides, and every other block has neither.
+E12. A TerminationPoint belongs to the terminals a block owns itself: Coil, Contact, SupplyInput, ChannelGroup, Fuse, FuseHolder, CircuitBreaker, OverloadRelay, PowerSupply, Connector and Device have one connection field, TerminalBlock has sides, and every other block has neither.
 E13. elecdef.connections ships technology-only leaves with every range unfilled; vendor figures (torque, strip length, conductor ranges) never ship.
 E14. Data tables are generated Python modules whose rows carry no origin, and a row ships only when the generator's input file, which records each row's origin (an open source, a maker's datasheet or a measurement) and its confirmation status, marks it confirmed.
 E15. Product(mpn, manufacturer, block, name) is the one identity envelope; the library holds no supplier, price, footprint, class letter or description field.

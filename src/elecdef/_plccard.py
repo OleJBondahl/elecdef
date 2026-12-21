@@ -1,4 +1,4 @@
-"""The PlcCard block: groups of channels numbered 1..N, whose terminals are read on every access."""
+"""The PlcIoUnit block: groups of channels numbered 1..N; terminals are read on every access."""
 
 from dataclasses import dataclass, field
 from typing import ClassVar
@@ -11,7 +11,7 @@ from elecdef.supply import SupplyInput
 from elecdef.terminals import Link, Terminal, TerminalRole
 from elecdef.vocab import Bus, CardForm, CardRole, Pl, Sil
 
-__all__ = ["PlcCard"]
+__all__ = ["PlcIoUnit"]
 
 
 def _channels(groups: tuple[ChannelGroup, ...]) -> tuple[tuple[Channel, ...], ...]:
@@ -26,7 +26,7 @@ def _channels(groups: tuple[ChannelGroup, ...]) -> tuple[tuple[Channel, ...], ..
 
 
 @dataclass(frozen=True)
-class PlcCard(Block):
+class PlcIoUnit(Block):
     """A PLC card: supply, groups of channels, form, role, bus and safety levels.
 
     It stores no terminals: `terminals` are the supply, channel and common terminals.

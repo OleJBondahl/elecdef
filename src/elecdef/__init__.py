@@ -5,12 +5,12 @@ from elecdef._body import Body
 from elecdef._breaker import CircuitBreaker
 from elecdef._check import check
 from elecdef._coil import Coil
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._contact import Contact
 from elecdef._device import Device
 from elecdef._issue import Issue, IssueCode
-from elecdef._overload import Overload
-from elecdef._plccard import PlcCard
+from elecdef._overload import OverloadRelay
+from elecdef._plccard import PlcIoUnit
 from elecdef._product import Product, Symbol
 from elecdef._psu import PowerSupply
 from elecdef._quantity import Quantity, Unit
@@ -26,7 +26,6 @@ __all__ = [
     "Body",
     "CircuitBreaker",
     "Coil",
-    "Connection",
     "Contact",
     "ContactBlock",
     "Contactor",
@@ -34,9 +33,9 @@ __all__ = [
     "Fuse",
     "Issue",
     "IssueCode",
-    "Overload",
+    "OverloadRelay",
     "Pick",
-    "PlcCard",
+    "PlcIoUnit",
     "PowerSupply",
     "Product",
     "Quantity",
@@ -47,6 +46,7 @@ __all__ = [
     "Role",
     "Symbol",
     "TerminalBlock",
+    "TerminationPoint",
     "Unit",
     "check",
     "pick",

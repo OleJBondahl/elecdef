@@ -1,4 +1,4 @@
-"""The Connection block: how a conductor or a terminal is attached."""
+"""The TerminationPoint block: how a conductor or a terminal is attached."""
 
 from dataclasses import dataclass, field
 
@@ -8,11 +8,11 @@ from elecdef._range import Range, Ranges
 from elecdef._sysbase import meta
 from elecdef.vocab import ConductorMaterial, ScrewSize, Technology
 
-__all__ = ["Connection"]
+__all__ = ["TerminationPoint"]
 
 
 @dataclass(frozen=True)
-class Connection(Block):
+class TerminationPoint(Block):
     """One connection point: its technology, conductor range, strip length and torque.
 
     Every field is unfilled by default, so a leaf states only its technology.

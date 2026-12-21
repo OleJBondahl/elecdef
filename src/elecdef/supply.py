@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from elecdef._block import Block, figure
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._quantity import Kind
 from elecdef._range import Ranges
 from elecdef._sysbase import meta
@@ -44,7 +44,9 @@ class SupplyInput(Block):
             "tuple of Terminal",
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How supply conductors are connected to the part.", "Connection or None"),
+        metadata=meta(
+            "How supply conductors are connected to the part.", "TerminationPoint or None"
+        ),
     )

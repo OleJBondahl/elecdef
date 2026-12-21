@@ -10,7 +10,7 @@ from elecdef._checkterminals import (
     rest_state_issues,
 )
 from elecdef._checkwalk import join, walk
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._issue import Issue, IssueCode
 from elecdef._product import Product
 from elecdef._range import Range
@@ -21,7 +21,7 @@ __all__ = ["check"]
 _ORDER = (("min", "nom"), ("min", "typ"), ("min", "max"), ("nom", "max"), ("typ", "max"))
 
 
-def _connection_issues(path: str, block: Connection) -> list[Issue]:
+def _connection_issues(path: str, block: TerminationPoint) -> list[Issue]:
     """NOT_POSITIVE for a conductors_per_clamp or clamping_units that is set and not above 0."""
     found = []
     counts = {
@@ -56,7 +56,7 @@ def _block_issues(path: str, block: Block, *, product: bool) -> list[Issue]:
         found.append(Issue(IssueCode.UNKNOWN_CLASS, message, path or "block"))
     found += marking_issues(path, block) + link_issues(path, block)
     found += rest_state_issues(path, block) + conflicting_rest_issues(path, block)
-    if isinstance(block, Connection):
+    if isinstance(block, TerminationPoint):
         found += _connection_issues(path, block)
     if product:
         found.extend(

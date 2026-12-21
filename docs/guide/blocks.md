@@ -1,6 +1,6 @@
 # Blocks
 
-This page shows the leaf blocks `Connection`, `Body`, `Rating` and `Symbol`, and the switching blocks `Coil`, `Contact`, `Relay`, `Contactor` and `ContactBlock`. A block holds figures checked for their kind, and a bare `Range` given to a list field becomes a one-item tuple. Every block subclasses the public `Block`, so `isinstance(x, Block)` tells a block from a value.
+This page shows the leaf blocks `TerminationPoint`, `Body`, `Rating` and `Symbol`, and the switching blocks `Coil`, `Contact`, `Relay`, `Contactor` and `ContactBlock`. A block holds figures checked for their kind, and a bare `Range` given to a list field becomes a one-item tuple. Every block subclasses the public `Block`, so `isinstance(x, Block)` tells a block from a value.
 
 ```python
 from elecdef import Block, Contact
@@ -11,14 +11,14 @@ assert isinstance(Contact(ContactForm.MAKE), Block)
 assert isinstance(Block(), Block)
 ```
 
-## Connection
+## TerminationPoint
 
-`Connection` says how a conductor attaches. Fill only what a datasheet states; the other fields stay unfilled.
+`TerminationPoint` says how a conductor attaches. Fill only what a datasheet states; the other fields stay unfilled.
 
 ```python
 from dataclasses import replace
 
-from elecdef import Connection, Range, Role, Unit as U
+from elecdef import TerminationPoint, Range, Role, Unit as U
 from elecdef.connections import SCREW
 from elecdef.vocab import Technology
 
@@ -28,14 +28,14 @@ assert screw_m3.technology is Technology.SCREW
 assert SCREW.torque is None
 ```
 
-`clamping_units` is the number of clamping units at that place, one when unfilled; `conductors_per_clamp` is the conductors each unit takes. A terminal block states one `Connection` per side, so a four-point terminal states 2 on each side and a one-in, three-out distribution terminal states 1 and 3.
+`clamping_units` is the number of clamping units at that place, one when unfilled; `conductors_per_clamp` is the conductors each unit takes. A terminal block states one `TerminationPoint` per side, so a four-point terminal states 2 on each side and a one-in, three-out distribution terminal states 1 and 3.
 
 ```python
-from elecdef import Connection, TerminalBlock, check
+from elecdef import TerminationPoint, TerminalBlock, check
 from elecdef.connections import SCREW
 
-four_point = TerminalBlock(sides=(Connection(clamping_units=2), Connection(clamping_units=2)))
-distribution = TerminalBlock(sides=(Connection(clamping_units=1), Connection(clamping_units=3)))
+four_point = TerminalBlock(sides=(TerminationPoint(clamping_units=2), TerminationPoint(clamping_units=2)))
+distribution = TerminalBlock(sides=(TerminationPoint(clamping_units=1), TerminationPoint(clamping_units=3)))
 assert [side.clamping_units for side in distribution.sides] == [1, 3]
 assert SCREW.clamping_units is None
 assert check(four_point) == ()
@@ -175,12 +175,12 @@ device = Device(terminals=(Terminal("1", TerminalRole.SIGNAL),))
 assert device.terminals[0].marking == "1"
 ```
 
-## PowerSupply and PlcCard
+## PowerSupply and PlcIoUnit
 
-A `PlcCard` numbers the channels of its groups 1..N and reads its terminals on every access; a `PowerSupply` reads its input, output and OK-contact terminals the same way.
+A `PlcIoUnit` numbers the channels of its groups 1..N and reads its terminals on every access; a `PowerSupply` reads its input, output and OK-contact terminals the same way.
 
 ```python
-from elecdef import Contact, PlcCard, PowerSupply
+from elecdef import Contact, PlcIoUnit, PowerSupply
 from elecdef.connections import PUSH_IN
 from elecdef.terminals import Terminal, TerminalRole
 from elecdef.plc import AnalogIo, Channel, ChannelGroup, DigitalInput, DigitalOutput
@@ -196,7 +196,7 @@ group = ChannelGroup(
 )
 assert DigitalOutput().short_circuit_protected is None
 assert AnalogIo().bits is None
-card = PlcCard(supply=SupplyInput(), groups=(group,))
+card = PlcIoUnit(supply=SupplyInput(), groups=(group,))
 assert [channel.number for channel in card.channels] == [1, 2]
 assert [terminal.marking for terminal in card.terminals] == ["+", "-", "1", "2", "1M"]
 
@@ -205,17 +205,17 @@ psu = PowerSupply(input=mains, ok_contact=Contact(ContactForm.MAKE))
 assert [terminal.marking for terminal in psu.terminals] == ["L", "N", "PE", "+", "-", "13", "14"]
 ```
 
-## Overload, Fuse and CircuitBreaker
+## OverloadRelay, Fuse and CircuitBreaker
 
-`Overload` gives a main terminal pair per pole, then its auxiliaries numbered 95 to 98; `Fuse`, `FuseHolder` and `CircuitBreaker` give a line terminal and a load terminal per pole.
+`OverloadRelay` gives a main terminal pair per pole, then its auxiliaries numbered 95 to 98; `Fuse`, `FuseHolder` and `CircuitBreaker` give a line terminal and a load terminal per pole.
 
 ```python
-from elecdef import CircuitBreaker, Contact, Fuse, Overload, Range, Role, Unit
+from elecdef import CircuitBreaker, Contact, Fuse, OverloadRelay, Range, Role, Unit
 from elecdef.fuse import FuseHolder
 from elecdef.terminals import LinkKind
 from elecdef.vocab import ContactForm, Reset, TripClass, TripCurve
 
-overload = Overload(
+overload = OverloadRelay(
     poles=3,
     setting=Range(Role.RATED, min=Unit.A(7), max=Unit.A(10)),
     trip_class=TripClass.C10,

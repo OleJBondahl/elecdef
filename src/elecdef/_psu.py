@@ -5,7 +5,7 @@ from typing import ClassVar
 
 from elecdef._block import Block, figure
 from elecdef._body import Body
-from elecdef._connection import Connection
+from elecdef._connection import TerminationPoint
 from elecdef._contact import Contact
 from elecdef._numbering import _joined, _numbered
 from elecdef._product import Symbol
@@ -109,9 +109,9 @@ class PowerSupply(Block):
             "The signalling contact that reports the output is within limits.", "Contact or None"
         ),
     )
-    connection: Connection | None = field(
+    connection: TerminationPoint | None = field(
         default=None,
-        metadata=meta("How conductors are connected to the unit.", "Connection or None"),
+        metadata=meta("How conductors are connected to the unit.", "TerminationPoint or None"),
     )
     body: Body | None = field(
         default=None,

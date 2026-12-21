@@ -15,8 +15,8 @@ from elecdef import (
     Fuse,
     Issue,
     IssueCode,
-    Overload,
-    PlcCard,
+    OverloadRelay,
+    PlcIoUnit,
     PowerSupply,
     Product,
     Range,
@@ -112,7 +112,7 @@ def _example_blocks() -> list:
         Connector(poles=3),
         Computer(supply=SupplyInput()),
         Device(terminals=(Terminal("1", TerminalRole.SIGNAL),)),
-        PlcCard(supply=SupplyInput(), groups=(group,)),
+        PlcIoUnit(supply=SupplyInput(), groups=(group,)),
     ]
 
 
@@ -155,12 +155,12 @@ NEEDY = [
     (Fuse(), "current"),
     (CircuitBreaker(), "current"),
     (Relay(), "contacts"),
-    (Overload(), "setting"),
+    (OverloadRelay(), "setting"),
     (PowerSupply(), "output_voltage"),
     (TerminalBlock(), "levels"),
     (ConductorProduct(), "area"),
     (Cable(), "cores"),
-    (PlcCard(), "groups"),
+    (PlcIoUnit(), "groups"),
 ]
 
 
